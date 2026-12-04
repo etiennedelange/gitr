@@ -221,3 +221,20 @@ export function rankRepos(repos: RepoEntry[], query: string): RepoEntry[] {
   const contains = repos.filter((r) => !r.name.toLowerCase().startsWith(q) && r.name.toLowerCase().includes(q)).sort(byName)
   return [...starts, ...contains]
 }
+
+/** Branches a repo normally sits on; the sidebar leaves these unsaid so the others stand out. */
+const TRUNKS = new Set(['main', 'master', 'trunk'])
+
+/**
+ * The branch the sidebar shows beside a repo's name, or null when there's nothing to say: on a
+ * trunk branch, or before the summary loads. A detached HEAD shows its short commit.
+ */
+export function railBranch(s: RepoSummary | undefined): { label: string; full: string } | null {
+  if (!s) return null
+  if (s.detached) {
+    const sha = s.head?.slice(0, 7)
+    return { label: sha ?? 'detached', full: sha ? `detached at ${sha}` : 'detached HEAD' }
+  }
+  if (!s.branch || TRUNKS.has(s.branch)) return null
+  return { label: s.branch, full: s.branch }
+}

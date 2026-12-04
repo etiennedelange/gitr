@@ -5,8 +5,8 @@ import { ChevronDown, ChevronRight, FolderPlus, GitPullRequest, House, Moon, Set
 import { useRepoMenu } from '../repoMenu'
 import { plainInput } from '../lib/inputProps'
 import { BusyDot } from './Busy'
-import { StatusMark } from './Marks'
-import { needsAttention, statusClass } from '../lib/git'
+import { BranchName, StatusMark } from './Marks'
+import { needsAttention, railBranch, statusClass } from '../lib/git'
 import { useAddFolder } from '../lib/addFolder'
 import { groupMenu } from '../lib/menus'
 import { showMenu } from '../nativeMenu'
@@ -41,11 +41,13 @@ export function Sidebar() {
       .map((g) => ({
         ...g,
         repos: (repos.data ?? [])
-          .filter((r) => r.groupId === g.id && (!q || r.name.toLowerCase().includes(q)))
+          .filter(
+            (r) => r.groupId === g.id && (!q || r.name.toLowerCase().includes(q) || !!summaries[r.path]?.branch?.toLowerCase().includes(q)),
+          )
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
       }))
       .filter((g) => !q || g.repos.length > 0)
-  }, [config.data, repos.data, filter])
+  }, [config.data, repos.data, filter, summaries])
   // The tree is one Tab stop; arrow keys move within it (like a Windows tree view). The stop is the
   // item last focused, else the open repo, else the first group.
   const treeRef = useRef<HTMLDivElement>(null)
@@ -102,7 +104,7 @@ export function Sidebar() {
           {...plainInput}
           className="search"
           placeholder="Filter repositories…"
-          aria-label="Filter repositories in the sidebar"
+          aria-label="Filter repositories in the sidebar by name or branch"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           onKeyDown={(e) => {
@@ -163,6 +165,7 @@ export function Sidebar() {
               g.repos.map((r) => {
                 const s = summaries[r.path]
                 const active = view.kind === 'repo' && view.path === r.path
+                const branch = railBranch(s)
                 return (
                   <button
                     key={r.path}
@@ -173,10 +176,20 @@ export function Sidebar() {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setView({ kind: 'repo', path: r.path })}
                     onContextMenu={repoMenu(r.path)}
-                    title={`${r.name}\n${r.path}`}
+                    title={`${r.name}${branch ? ` · ${branch.full}` : ''}\n${r.path}`}
                   >
                     <StatusMark summary={s} />
                     <span className="repo-name">{r.name}</span>
+                    {/* Only off-trunk branches show, so a repo left on a feature branch stands out. */}
+                    {branch && (
+                      <span className={`repo-branch mono ${s?.detached ? 'detached' : ''}`}>
+                        {/* The tag runs right to left so it truncates at the start; the name stays left to right. */}
+                        <bdi dir="ltr">
+                          <span className="sr-only">on </span>
+                          <BranchName name={branch.label} />
+                        </bdi>
+                      </span>
+                    )}
                     <BusyDot path={r.path} />
                     {/* The rail shows only the mark; the counts stay for screen readers. */}
                     <SpokenCounts summary={s} />

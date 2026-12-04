@@ -1150,9 +1150,46 @@ body.resizing-y * {
   font-size: var(--fs-xs);
 }
 .repo-name {
-  flex: 1;
+  flex: 0 1 auto;
+  min-width: 3em;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* The branch, when it isn't the trunk: a quiet mono tag at the row's end, two-toned like the
+   dashboard's. When the row is short the branch gives way well before the name does (it shrinks
+   six times as fast), and it loses its start, not its end (`…/VA-2905`), since the end is the part
+   that tells branches apart. The tooltip has the whole of it. */
+.repo-branch {
+  flex: 0 6 auto;
+  direction: rtl;
+  /* Short tags sit at the row's end even inside their minimum width. */
+  text-align: right;
+  min-width: 9ch;
+  margin-left: auto;
+  /* Mono at a smaller size sits high beside the name; this puts the two on one line by eye. */
+  padding-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.repo-branch .branch-path {
+  opacity: 0.7;
+}
+/* Without a branch the busy dot keeps to the row's end, where it was. */
+.repo-item .busy-dot {
+  margin-left: auto;
+}
+.repo-branch ~ .busy-dot {
+  margin-left: 0;
+}
+.repo-branch.detached {
+  font-style: italic;
+}
+.repo-item.active .repo-branch {
+  color: var(--accent-text);
 }
 .tree-empty {
   margin: var(--s5) var(--s3);
@@ -4267,6 +4304,7 @@ dialog::backdrop {
   }
   .sidebar .nav-label,
   .sidebar .repo-name,
+  .sidebar .repo-branch,
   .sidebar .group-name,
   .sidebar .badge,
   .group-head .count {

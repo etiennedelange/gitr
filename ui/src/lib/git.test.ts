@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { FileEntry, Hunk, RepoSummary } from '../types'
-import { fileStatus, matchesFilter, sortRows, splitChanges, statusLetter, toSplitRows } from './git'
+import { fileStatus, matchesFilter, railBranch, sortRows, splitChanges, statusLetter, toSplitRows } from './git'
 
 const file = (p: Partial<FileEntry>): FileEntry => ({
   path: 'a.txt',
@@ -197,5 +197,23 @@ describe('freshKind', () => {
     expect(stillFresh('dirty', s({ ahead: 1 }))).toBe(false)
     expect(stillFresh('ahead', s({ ahead: 1 }))).toBe(true)
     expect(stillFresh('ahead', s({ behind: 1 }))).toBe(false)
+  })
+})
+
+describe('railBranch', () => {
+  it('says nothing on a trunk branch or before the summary loads', () => {
+    expect(railBranch(undefined)).toBeNull()
+    expect(railBranch(summary({ branch: 'main' }))).toBeNull()
+    expect(railBranch(summary({ branch: 'master' }))).toBeNull()
+  })
+  it('shows any other branch', () => {
+    expect(railBranch(summary({ branch: 'feature/VA-2905' }))).toEqual({ label: 'feature/VA-2905', full: 'feature/VA-2905' })
+    expect(railBranch(summary({ branch: 'develop' }))).toEqual({ label: 'develop', full: 'develop' })
+  })
+  it('shows the short commit of a detached HEAD', () => {
+    expect(railBranch(summary({ branch: null, detached: true, head: 'abcdef1234' }))).toEqual({
+      label: 'abcdef1',
+      full: 'detached at abcdef1',
+    })
   })
 })
