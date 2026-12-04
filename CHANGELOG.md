@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Branch in the sidebar.** A repository that isn't on `main` or `master` shows its branch at the end of its row, in small grey type, so a clone left on a feature branch stands out. On `main` the row stays as it was. When space is short the branch gives way before the name and keeps its end (`…/VA-2905`); hover the row for the whole name. A detached HEAD shows its commit. The sidebar filter now matches branch names too.
+
 ## [0.2.8] - 2026-11-24
 
 ### Fixed

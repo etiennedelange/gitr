@@ -124,6 +124,27 @@ describe('sidebar filter', () => {
   })
 })
 
+describe('sidebar branch', () => {
+  it('shows a branch other than the trunk beside the name, and nothing on main', async () => {
+    useApp.setState({ summaries: { [PATH]: summary, 'D:/p/zeta': { ...summary, path: 'D:/p/zeta', branch: 'feature/VA-2905' } } })
+    wrap(<Sidebar />)
+    await screen.findByText('zeta')
+    const zeta = screen.getByText('zeta').closest('button')!
+    expect(zeta.querySelector('.repo-branch')).toHaveTextContent('on feature/VA-2905')
+    expect(zeta.title).toContain('feature/VA-2905')
+    expect(screen.getByText('alpha').closest('button')!.querySelector('.repo-branch')).toBeNull()
+  })
+
+  it('lets the filter match a branch', async () => {
+    useApp.setState({ summaries: { [PATH]: summary, 'D:/p/zeta': { ...summary, path: 'D:/p/zeta', branch: 'feature/VA-2905' } } })
+    wrap(<Sidebar />)
+    await screen.findByText('alpha')
+    fireEvent.change(screen.getByPlaceholderText('Filter repositories…'), { target: { value: 'va-29' } })
+    expect(screen.getByText('zeta')).toBeInTheDocument()
+    expect(screen.queryByText('alpha')).toBeNull()
+  })
+})
+
 describe('dashboard header', () => {
   it('does not claim Ctrl+Shift+F fetches only the shown repos', async () => {
     wrap(<Dashboard />)
