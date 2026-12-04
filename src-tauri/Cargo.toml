@@ -27,7 +27,7 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # Remembers the window's size, position and maximised state between runs.
 tauri-plugin-window-state = "2"
 toml = "1.1"
-notify-debouncer-mini = "0.7"
+notify-debouncer-mini = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 tracing-appender = "0.2"
