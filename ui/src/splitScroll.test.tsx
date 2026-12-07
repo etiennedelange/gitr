@@ -62,11 +62,26 @@ describe('split diff without wrapping', () => {
     const right = screen.getByTestId('split-scrollbar-right')
     expect((left.firstChild as HTMLElement).style.width).toContain(`${LONG_OLD.length}ch`)
     expect((right.firstChild as HTMLElement).style.width).toContain('12ch')
-    // Scrolling one half moves only that half's lines.
+  })
+
+  it("moves the other half too when one half's scrollbar is dragged", async () => {
+    localStorage.setItem('diffMode', 'split')
+    show()
+    const table = (await screen.findAllByText('same', { selector: '.side-text' }))[0].closest('table') as HTMLTableElement
+    const left = screen.getByTestId('split-scrollbar-left')
+    const right = screen.getByTestId('split-scrollbar-right')
     left.scrollLeft = 300
     fireEvent.scroll(left)
+    expect(right.scrollLeft).toBe(300)
     expect(table.style.getPropertyValue('--sx-0')).toBe('-300px')
-    expect(table.style.getPropertyValue('--sx-1')).toBe('')
+    expect(table.style.getPropertyValue('--sx-1')).toBe('-300px')
+    // The echo of that move on the right bar doesn't bounce back to the left one.
+    fireEvent.scroll(right)
+    expect(left.scrollLeft).toBe(300)
+    right.scrollLeft = 120
+    fireEvent.scroll(right)
+    expect(left.scrollLeft).toBe(120)
+    expect(table.style.getPropertyValue('--sx-0')).toBe('-120px')
   })
 
   it('moves both halves together on a sideways wheel or Shift + wheel', async () => {
