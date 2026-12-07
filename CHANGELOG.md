@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Dragging a split diff's scrollbar moved only that half.** A sideways swipe or Shift + mouse wheel moved both halves, but dragging one half's scrollbar left the other behind. Dragging either scrollbar now moves both; a half whose lines end sooner stops at its end.
+
 ## [0.2.9] - 2026-12-04
 
 ### Added
