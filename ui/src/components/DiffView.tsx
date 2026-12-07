@@ -655,7 +655,7 @@ function Rows({
     )
   }
 
-  // Split without wrapping: each half scrolls sideways on its own, with its own scrollbar.
+  // Split without wrapping: each half has its own sideways scrollbar; the two move together.
   const scroll = mode === 'split' && !wrap
   const table = useRef<HTMLTableElement>(null)
   const bars = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
@@ -705,13 +705,7 @@ function Rows({
           {sideCols.map((cols, i) => (
             <Fragment key={i}>
               <div />
-              <div
-                className="split-scrollbar"
-                ref={bars[i]}
-                aria-hidden="true"
-                data-testid={`split-scrollbar-${i ? 'right' : 'left'}`}
-                onScroll={(e) => table.current?.style.setProperty(`--sx-${i}`, `${-e.currentTarget.scrollLeft}px`)}
-              >
+              <div className="split-scrollbar" ref={bars[i]} aria-hidden="true" data-testid={`split-scrollbar-${i ? 'right' : 'left'}`}>
                 <div style={{ width: `calc(${cols}ch + 24px * var(--diff-zoom, 1) + var(--s4))` }} />
               </div>
             </Fragment>
@@ -735,9 +729,9 @@ export function sideWidths(diff: FileDiff): [number, number] {
 }
 
 /**
- * Sideways scrolling for the two halves of a split diff: a sideways wheel or trackpad swipe
- * (or Shift + wheel) and Left/Right on the focused pane move both halves together; dragging one
- * half's scrollbar moves only that half. Each half's scrollbar is the one source of its position.
+ * Sideways scrolling for the two halves of a split diff. The halves share one position: a
+ * sideways wheel or trackpad swipe (or Shift + wheel), Left/Right on the focused pane, and
+ * dragging either half's scrollbar all move both. A half whose lines end sooner stops at its end.
  */
 function useSideScroll(
   on: boolean,
@@ -749,23 +743,52 @@ function useSideScroll(
     const el = table.current
     const pane = body.current
     if (!on || !el || !pane) return
+    // The position we last gave each bar, so the scroll event that echoes it back isn't taken
+    // for the user dragging that bar.
+    const given = [-1, -1]
+    const shift = (i: number) => {
+      const bar = bars[i].current
+      if (bar) el.style.setProperty(`--sx-${i}`, `${-bar.scrollLeft}px`)
+    }
+    const put = (i: number, x: number) => {
+      const bar = bars[i].current
+      if (!bar) return
+      bar.scrollLeft = x
+      given[i] = bar.scrollLeft
+      shift(i)
+    }
+    const by = (dx: number) => {
+      const x = Math.max(0, ...bars.map((b) => b.current?.scrollLeft ?? 0)) + dx
+      put(0, Math.max(0, x))
+      put(1, Math.max(0, x))
+    }
+    const onBar = [0, 1].map((i) => () => {
+      const bar = bars[i].current
+      if (!bar) return
+      shift(i)
+      if (bar.scrollLeft === given[i]) return
+      given[i] = bar.scrollLeft
+      put(1 - i, bar.scrollLeft)
+    })
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) return
       const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0)
       if (!dx || Math.abs(e.deltaY) > Math.abs(dx) * 2) return
       e.preventDefault()
-      for (const b of bars) if (b.current) b.current.scrollLeft += dx
+      by(dx)
     }
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.target !== pane || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
       e.preventDefault()
-      for (const b of bars) if (b.current) b.current.scrollLeft += e.key === 'ArrowLeft' ? -40 : 40
+      by(e.key === 'ArrowLeft' ? -40 : 40)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     pane.addEventListener('keydown', onKey)
+    bars.forEach((b, i) => b.current?.addEventListener('scroll', onBar[i]))
     return () => {
       el.removeEventListener('wheel', onWheel)
       pane.removeEventListener('keydown', onKey)
+      bars.forEach((b, i) => b.current?.removeEventListener('scroll', onBar[i]))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on])
