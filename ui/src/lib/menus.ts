@@ -13,6 +13,7 @@ const sep: MenuEntry = { kind: 'separator' }
 
 export interface RepoActions {
   open: () => void
+  togglePin: () => void
   fetch: () => void
   pull: () => void
   push: () => void
@@ -23,11 +24,12 @@ export interface RepoActions {
   copyPath: () => void
 }
 
-export function repoMenu(ctx: { summary?: RepoSummary; batchRunning: boolean }, a: RepoActions): MenuEntry[] {
+export function repoMenu(ctx: { summary?: RepoSummary; batchRunning: boolean; pinned?: boolean }, a: RepoActions): MenuEntry[] {
   const s = ctx.summary
   const canPush = !ctx.batchRunning && !!s && !s.detached && !!s.branch
   return [
     item('open', 'Open', a.open),
+    item('pin', ctx.pinned ? 'Unpin' : 'Pin to top', a.togglePin),
     sep,
     item('fetch', 'Fetch', a.fetch, !ctx.batchRunning),
     item('pull', 'Pull', a.pull, !ctx.batchRunning),

@@ -110,7 +110,7 @@ Configuration lives in `%APPDATA%\gitr\config.toml`.
 
 | Keys | Action |
 |---|---|
-| Ctrl+P | Go to a repository by name |
+| Ctrl+P | Go to a repository by name (pinned ones first) |
 | Ctrl+D | Dashboard |
 | Ctrl+Shift+F / Ctrl+Shift+P | Fetch all / pull all |
 | Ctrl+, | Settings |

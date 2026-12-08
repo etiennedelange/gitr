@@ -34,6 +34,7 @@ const branch = (p: Partial<Branch> = {}): Branch =>
 
 const repoActions = () => ({
   open: vi.fn(),
+  togglePin: vi.fn(),
   fetch: vi.fn(),
   pull: vi.fn(),
   push: vi.fn(),
@@ -54,6 +55,7 @@ describe('repoMenu', () => {
   it('lists all repo actions in order', () => {
     expect(describeMenu(repoMenu({ summary: summary(), batchRunning: false }, repoActions()))).toEqual([
       'Open',
+      'Pin to top',
       '---',
       'Fetch',
       'Pull',
@@ -77,6 +79,12 @@ describe('repoMenu', () => {
     expect(d).toContain('Fetch')
   })
 
+  it('offers Unpin for a pinned repo', () => {
+    const d = describeMenu(repoMenu({ summary: summary(), batchRunning: false, pinned: true }, repoActions()))
+    expect(d).toContain('Unpin')
+    expect(d).not.toContain('Pin to top')
+  })
+
   it('disables Fetch/Pull/Push while a batch is running', () => {
     const d = describeMenu(repoMenu({ summary: summary(), batchRunning: true }, repoActions()))
     expect(d).toEqual(expect.arrayContaining(['Fetch (disabled)', 'Pull (disabled)', 'Push (disabled)']))
@@ -87,6 +95,7 @@ describe('repoMenu', () => {
     const items = repoMenu({ summary: summary(), batchRunning: false }, a)
     const ids = {
       open: 'open',
+      togglePin: 'pin',
       fetch: 'fetch',
       pull: 'pull',
       push: 'push',

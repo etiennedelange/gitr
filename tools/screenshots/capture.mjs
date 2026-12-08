@@ -55,6 +55,13 @@ const SCENES = {
   find: { scenario: 'default', view: 'repo', repo: 'billing-service', file: 'InvoiceExporter.cs', find: 'writers' },
   'full-file': { scenario: 'default', view: 'repo', repo: 'billing-service', file: 'InvoiceExporter.cs', extent: 'full' },
   conflict: { scenario: 'default', view: 'repo', repo: 'identity-server' },
+  // `pins` is not a preview parameter: it sets the remembered pinned repos (paths from ui/src/preview/data.ts).
+  pinned: {
+    scenario: 'default',
+    view: 'repo',
+    repo: 'billing-service',
+    pins: ['D:/Repos/Work/billing-service', 'D:/Repos/Work/reporting', 'D:/Repos/Personal/gitr'],
+  },
   busy: { scenario: 'many', view: 'repo', repo: 'scheduler' },
   settings: { scenario: 'default', view: 'settings' },
   // `section` is not a preview parameter: it scrolls Settings to that section before the shot.
@@ -74,11 +81,12 @@ const LOOK = {
   dark: { glows: ['#3d4a3c', '#3a4380'], base: '#101210' },
 }
 
-async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, ...params }, out) {
+async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, ...params }, out) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 })
   if (diff) await ctx.addInitScript((mode) => localStorage.setItem('diffMode', mode), diff)
   if (extent) await ctx.addInitScript((e) => localStorage.setItem('diffExtent', e), extent)
   if (layout) await ctx.addInitScript((v) => localStorage.setItem('layout', JSON.stringify({ dashboardView: v })), layout)
+  if (pins) await ctx.addInitScript((p) => localStorage.setItem('pinnedRepos', JSON.stringify(p)), pins)
   const page = await ctx.newPage()
   const q = new URLSearchParams({ chrome: '0', theme, ...params })
   await page.goto(`${url}preview.html?${q}`)

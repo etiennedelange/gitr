@@ -217,3 +217,18 @@ describe('railBranch', () => {
     })
   })
 })
+
+import { rankRepos } from './git'
+
+describe('rankRepos', () => {
+  const r = (name: string) => ({ path: `D:/${name}`, name, groupId: 'g' })
+  const repos = [r('zeta'), r('alpha'), r('mid'), r('beta')]
+
+  it('lists pinned repos first before anything is typed, each part A to Z', () => {
+    expect(rankRepos(repos, '', ['D:/zeta', 'D:/mid']).map((x) => x.name)).toEqual(['mid', 'zeta', 'alpha', 'beta'])
+  })
+
+  it('ranks by the query alone once something is typed', () => {
+    expect(rankRepos(repos, 'a', ['D:/zeta']).map((x) => x.name)).toEqual(['alpha', 'beta', 'zeta'])
+  })
+})

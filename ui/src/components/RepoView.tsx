@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownToLine, ArrowUpFromLine, Code, FolderOpen, GitBranch, GitMerge, Globe, RefreshCw, SquareTerminal } from 'lucide-react'
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Code,
+  FolderOpen,
+  GitBranch,
+  GitMerge,
+  Globe,
+  Pin,
+  RefreshCw,
+  SquareTerminal,
+} from 'lucide-react'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { api } from '../api'
 import { splitChanges } from '../lib/git'
@@ -10,6 +21,7 @@ import { abortOperation as abortOp } from '../lib/abortOperation'
 import { runPush } from '../lib/send'
 import { notifyError, useAction, useBusy, useRepos } from '../hooks'
 import { useApp } from '../store'
+import { setPinned, usePins } from '../pins'
 import type { LinkTarget } from '../types'
 import { Changes } from './Changes'
 import { Branches } from './Branches'
@@ -27,6 +39,7 @@ export function RepoView({ path }: { path: string }) {
   const repos = useRepos()
   const repo = repos.data?.find((r) => r.path === path)
   const s = useApp((st) => st.summaries[path])
+  const pinned = usePins().includes(path)
   const [tab, setTab] = useState<Tab>('changes')
   // The tab count matches the Changes list (same query): the summary counts an untracked folder
   // once and would disagree with it.
@@ -126,6 +139,16 @@ export function RepoView({ path }: { path: string }) {
       <header className="toolbar repo-head">
         <div className="title">
           <h1 title={repo?.path ?? path}>{repo?.name ?? path}</h1>
+          {/* Pinned repos head the sidebar and Ctrl+P; the outline pin shows only on hover or focus. */}
+          <button
+            className={`icon pin-toggle ${pinned ? 'on' : ''}`}
+            aria-pressed={pinned}
+            aria-label="Pin to top"
+            title={pinned ? 'Unpin from the top of the sidebar' : 'Pin to the top of the sidebar'}
+            onClick={() => setPinned(path, !pinned)}
+          >
+            <Pin className="ico" aria-hidden />
+          </button>
           <span className="branch-line">
             <button
               className="branch-name"

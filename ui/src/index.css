@@ -1113,6 +1113,12 @@ body.resizing-y * {
   order: -1;
   color: var(--ink-3);
 }
+.group-head .group-pin {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--accent-text);
+}
 .group-head .count {
   order: 4;
   min-width: 0;
@@ -2181,6 +2187,34 @@ button.link.card-name {
 }
 .repo-head .title {
   flex: 1 1 320px;
+}
+/* Pin beside the repo name: an outline that appears on hover or focus while unpinned, filled once pinned. */
+.repo-head .pin-toggle {
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  margin-left: calc(-1 * var(--s3));
+  flex: none;
+  opacity: 0;
+}
+.repo-head .pin-toggle .ico {
+  width: 14px;
+  height: 14px;
+}
+.repo-head:hover .pin-toggle,
+.repo-head .pin-toggle:focus-visible,
+.repo-head .pin-toggle.on {
+  opacity: 1;
+}
+.repo-head .pin-toggle.on {
+  color: var(--accent-text);
+}
+.repo-head .pin-toggle.on .ico {
+  fill: currentColor;
+}
+@media (hover: none) {
+  .repo-head .pin-toggle {
+    opacity: 1;
+  }
 }
 .repo-head h1 {
   flex: 0 0 auto;
@@ -4187,6 +4221,15 @@ dialog::backdrop {
 .switch-name {
   font-weight: 600;
 }
+.switch-pin {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--accent-text);
+}
+.switcher-list li.active .switch-pin {
+  color: inherit;
+}
 .switch-meta {
   flex: 1;
   min-width: 0;
@@ -4373,6 +4416,7 @@ dialog::backdrop {
   }
   .sidebar .search,
   .group-head .chevron,
+  .group-head .group-pin,
   .tree-empty {
     display: none;
   }
