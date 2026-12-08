@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-08
+
 ### Added
 - **Pinned repositories.** Pin the repositories you're working on now and they get a **Pinned** section at the top of the sidebar, one click away without scrolling or filtering. Pin or unpin from a repository's right-click menu, or with the pin beside its name at the top of the repository view. Pinned repositories also come first in Ctrl+P before you type. Pins are remembered on this computer; a pinned repository still shows in its own group too.
 
