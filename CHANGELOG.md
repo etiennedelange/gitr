@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+- **Tauri 2.13.** Updated Tauri to 2.13 (and its dialog and window-state plugins), which moves its Linux GTK bindings from glib 0.18 to 0.22 and clears GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429, unsound `VariantStrIter` iterators in glib). The Windows app never used that code.
+
 ## [0.2.12] - 2026-12-08
 
 ### Added
