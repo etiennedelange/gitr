@@ -1,6 +1,7 @@
 import {
   Fragment,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -9,6 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Search, WrapText, X } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -191,6 +193,8 @@ export function DiffView({ repo, source, note, conflicted }: { repo: string; sou
   const shown: Mode = narrow ? 'unified' : mode
   const text = useTextZoom(root)
   const body = useRef<HTMLDivElement>(null)
+  // The overview strip beside the diff; Rows draws into it, as it knows where each row is.
+  const [rulerHost, setRulerHost] = useState<HTMLDivElement | null>(null)
 
   // Find in the diff. Ctrl+F opens it from anywhere in the view; Enter and Shift+Enter step through.
   const [find, setFind] = useState({ open: false, query: '', caseSensitive: false })
@@ -358,49 +362,54 @@ export function DiffView({ repo, source, note, conflicted }: { repo: string; sou
           </button>
         </div>
       )}
-      <div
-        // Split without wrapping scrolls each half on its own, so the pane never scrolls sideways.
-        className={shown === 'split' && !wrap ? 'diff-body halves' : 'diff-body'}
-        ref={body}
-        role="region"
-        tabIndex={0}
-        data-pane
-        aria-label={`Diff of ${source.path}`}
-        onContextMenu={(e) => {
-          e.preventDefault()
-          const text = window.getSelection()?.toString() ?? ''
-          void showMenu(diffMenu({ hasSelection: !!text }, { copy: () => void copyText(text) }))
-        }}
-      >
-        {(diff.isLoading || (!settled && !diff.data)) && (
-          <div className="empty loading" role="status">
-            Loading…
-          </div>
-        )}
-        {diff.isError && <div className="banner error selectable">{errorMessage(diff.error)}</div>}
-        {diff.data?.binary && <div className="empty">Binary file</div>}
-        {diff.data && !diff.data.binary && !diff.data.hunks.length && (
-          <div className="empty">
-            {conflicted
-              ? 'Git has no diff to show for this file while it is conflicted. Open it in your editor to resolve the conflict markers.'
-              : 'No textual changes'}
-          </div>
-        )}
-        {hasLines && (
-          <Rows
-            key={shown}
-            diff={diff.data}
-            mode={shown}
-            wrap={wrap}
-            syntax={colours}
-            header={!full}
-            body={body}
-            zoom={text.zoom}
-            find={find.open ? { query: find.query, caseSensitive: find.caseSensitive, current } : null}
-            onCount={setCount}
-          />
-        )}
-        {diff.data?.truncated && <div className="banner">Diff truncated: the file is too large to show completely.</div>}
+      <div className="diff-frame">
+        <div
+          // Split without wrapping scrolls each half on its own, so the pane never scrolls sideways.
+          // With the overview strip beside it, the strip is the pane's scrollbar (as in an editor).
+          className={`diff-body${shown === 'split' && !wrap ? ' halves' : ''}${hasLines ? ' ruled' : ''}`}
+          ref={body}
+          role="region"
+          tabIndex={0}
+          data-pane
+          aria-label={`Diff of ${source.path}`}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            const text = window.getSelection()?.toString() ?? ''
+            void showMenu(diffMenu({ hasSelection: !!text }, { copy: () => void copyText(text) }))
+          }}
+        >
+          {(diff.isLoading || (!settled && !diff.data)) && (
+            <div className="empty loading" role="status">
+              Loading…
+            </div>
+          )}
+          {diff.isError && <div className="banner error selectable">{errorMessage(diff.error)}</div>}
+          {diff.data?.binary && <div className="empty">Binary file</div>}
+          {diff.data && !diff.data.binary && !diff.data.hunks.length && (
+            <div className="empty">
+              {conflicted
+                ? 'Git has no diff to show for this file while it is conflicted. Open it in your editor to resolve the conflict markers.'
+                : 'No textual changes'}
+            </div>
+          )}
+          {hasLines && (
+            <Rows
+              key={shown}
+              diff={diff.data}
+              mode={shown}
+              wrap={wrap}
+              syntax={colours}
+              header={!full}
+              body={body}
+              zoom={text.zoom}
+              find={find.open ? { query: find.query, caseSensitive: find.caseSensitive, current } : null}
+              onCount={setCount}
+              rulerHost={rulerHost}
+            />
+          )}
+          {diff.data?.truncated && <div className="banner">Diff truncated: the file is too large to show completely.</div>}
+        </div>
+        {hasLines && <div className="diff-ruler" ref={setRulerHost} data-testid="diff-ruler" />}
       </div>
     </div>
   )
@@ -549,6 +558,7 @@ function Rows({
   zoom,
   find,
   onCount,
+  rulerHost,
 }: {
   diff: FileDiff
   mode: Mode
@@ -561,6 +571,8 @@ function Rows({
   /** What to mark, or null while the find bar is closed. */
   find: { query: string; caseSensitive: boolean; current: number } | null
   onCount: (n: number) => void
+  /** Where to draw the overview strip, or null when there is none. */
+  rulerHost: HTMLDivElement | null
 }) {
   const items = useMemo(() => diffItems(diff, mode, header), [diff, mode, header])
   const query = find?.query ?? ''
@@ -684,13 +696,41 @@ function Rows({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matches, current, scroll])
 
+  const runs = useMemo(() => changeRuns(items), [items])
+  // Where each row is, in the pane's scrolled content: a long diff knows rows it hasn't drawn from
+  // the virtualizer's measurements (estimates until drawn), a short one reads its rows.
+  const span = (): ((i: number) => [number, number] | null) | null => {
+    const pane = body.current
+    const t = table.current
+    if (!pane || !t) return null
+    const origin = pane.getBoundingClientRect().top - pane.scrollTop
+    if (virtual) {
+      const top = t.getBoundingClientRect().top - origin
+      const cache = rows.measurementsCache
+      return (i) => (cache?.[i] ? [top + cache[i].start, top + cache[i].end] : null)
+    }
+    const trs = new Map<number, HTMLElement>()
+    for (const tr of t.querySelectorAll<HTMLElement>('tr[data-index]')) trs.set(Number(tr.dataset.index), tr)
+    return (i) => {
+      const r = trs.get(i)?.getBoundingClientRect()
+      return r ? [r.top - origin, r.bottom - origin] : null
+    }
+  }
+  const ruler = rulerHost && (
+    <Ruler host={rulerHost} body={body} table={table} runs={runs} span={span} total={virtual ? rows.getTotalSize() : 0} />
+  )
+
   return mode === 'unified' ? (
-    <table className={wrap ? 'hunk unified wrap' : 'hunk unified'}>
-      <tbody>{drawn}</tbody>
-    </table>
+    <>
+      <table ref={table} className={wrap ? 'hunk unified wrap' : 'hunk unified'}>
+        <tbody>{drawn}</tbody>
+      </table>
+      {ruler}
+    </>
   ) : (
     <>
       {/* Fixed column widths, so both sides get half whatever their lines are. */}
+      {ruler}
       <table ref={table} className={wrap ? 'hunk split wrap' : 'hunk split side-scroll'}>
         <colgroup>
           <col className="ln-col" />
@@ -851,5 +891,170 @@ function Side({
         </span>
       </td>
     </>
+  )
+}
+
+/** A stretch of changed rows on one lane of the overview strip: 0 for removed lines, 1 for added. */
+export interface Run {
+  lane: 0 | 1
+  from: number
+  to: number
+}
+
+/**
+ * The changed rows, as runs of neighbouring rows per lane, in row order. A split row can change
+ * on both sides at once (a modified line), so it can be in a run on each lane.
+ */
+export function changeRuns(items: Item[]): Run[] {
+  const out: Run[] = []
+  const open: (Run | null)[] = [null, null]
+  items.forEach((item, i) => {
+    const lanes: [boolean, boolean] =
+      item.kind === 'line'
+        ? [item.line.kind === 'remove', item.line.kind === 'add']
+        : item.kind === 'pair'
+          ? [item.left?.kind === 'remove', item.right?.kind === 'add']
+          : [false, false]
+    for (const lane of [0, 1] as const) {
+      const run = open[lane]
+      if (!lanes[lane]) open[lane] = null
+      else if (run && run.to === i - 1) run.to = i
+      else out.push((open[lane] = { lane, from: i, to: i }))
+    }
+  })
+  return out
+}
+
+/** The thinnest a mark is drawn, so a one-line change in a long file still shows. */
+const MARK_MIN = 2
+/** The shortest the box for the part in view gets, so it can still be taken hold of. */
+const THUMB_MIN = 20
+
+/**
+ * The overview strip: where the changes are in the whole diff, removed lines in the left lane and
+ * added ones in the right, with a box for the part in view. It is also the pane's vertical
+ * scrollbar: drag the box, or press elsewhere to go there. It is the pane's height and stands for
+ * its whole scrolled length.
+ */
+function Ruler({
+  host,
+  body,
+  table,
+  runs,
+  span,
+  total,
+}: {
+  host: HTMLDivElement
+  body: RefObject<HTMLDivElement | null>
+  table: RefObject<HTMLTableElement | null>
+  runs: Run[]
+  span: () => ((i: number) => [number, number] | null) | null
+  /** A long diff's estimated height: it changes as rows are measured, which moves the marks. */
+  total: number
+}) {
+  const [marks, setMarks] = useState<{ lane: 0 | 1; top: number; height: number }[]>([])
+  const [view, setView] = useState<{ top: number; height: number } | null>(null)
+  // Bumped when the pane, the table or the strip changes size (wrapping, zoom, a resized window).
+  const [resized, setResized] = useState(0)
+  useEffect(() => {
+    const pane = body.current
+    if (!pane || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setResized((n) => n + 1))
+    for (const el of [pane, table.current, host]) if (el) ro.observe(el)
+    return () => ro.disconnect()
+  }, [body, table, host])
+
+  // The scale: the strip's height over the pane's scrolled length.
+  const scale = () => {
+    const pane = body.current
+    if (!pane) return 0
+    const length = Math.max(pane.scrollHeight, pane.clientHeight)
+    return length && host.clientHeight ? host.clientHeight / length : 0
+  }
+  // The box, as a scrollbar's thumb: never shorter than THUMB_MIN, and travelling the strip's
+  // height less its own as the pane scrolls from top to bottom.
+  const thumb = () => {
+    const pane = body.current
+    const k = scale()
+    if (!pane || !k || pane.scrollHeight <= pane.clientHeight + 1) return null
+    const height = Math.max(pane.clientHeight * k, THUMB_MIN)
+    return { pane, height, travel: host.clientHeight - height, range: pane.scrollHeight - pane.clientHeight }
+  }
+  const showView = () => {
+    const t = thumb()
+    setView(t && { top: (t.pane.scrollTop / t.range) * t.travel, height: t.height })
+  }
+
+  useLayoutEffect(() => {
+    const at = span()
+    const k = scale()
+    const out: { lane: 0 | 1; top: number; height: number }[] = []
+    const last: ({ lane: 0 | 1; top: number; height: number } | null)[] = [null, null]
+    if (at && k)
+      for (const run of runs) {
+        const a = at(run.from)
+        const b = at(run.to)
+        if (!a || !b) continue
+        const top = a[0] * k
+        const height = Math.max((b[1] - a[0]) * k, MARK_MIN)
+        // Marks that touch on the strip become one, so a big diff draws a few hundred at most.
+        const prev = last[run.lane]
+        if (prev && top <= prev.top + prev.height + 0.5) prev.height = Math.max(prev.height, top + height - prev.top)
+        else out.push((last[run.lane] = { lane: run.lane, top, height }))
+      }
+    setMarks(out)
+    showView()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runs, total, resized])
+
+  useEffect(() => {
+    const pane = body.current
+    if (!pane) return
+    pane.addEventListener('scroll', showView, { passive: true })
+    return () => pane.removeEventListener('scroll', showView)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [body, host])
+
+  // Where on the box the pointer took hold of it, so a drag moves the box as a scrollbar's thumb
+  // moves; a press outside the box centres it on that point first, then drags from there.
+  const grip = useRef(0)
+  const press = (clientY: number) => {
+    const t = thumb()
+    if (!t) return
+    const y = clientY - host.getBoundingClientRect().top
+    const top = (t.pane.scrollTop / t.range) * t.travel
+    if (y >= top && y <= top + t.height) grip.current = y - top
+    else {
+      grip.current = t.height / 2
+      drag(clientY)
+    }
+  }
+  const drag = (clientY: number) => {
+    const t = thumb()
+    if (!t || t.travel <= 0) return
+    const y = clientY - host.getBoundingClientRect().top - grip.current
+    t.pane.scrollTop = Math.max(0, Math.min(t.range, (y / t.travel) * t.range))
+  }
+
+  return createPortal(
+    <div
+      className="ruler"
+      aria-hidden="true"
+      onPointerDown={(e) => {
+        if (e.button !== 0) return
+        e.preventDefault()
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+        press(e.clientY)
+      }}
+      onPointerMove={(e) => {
+        if (e.buttons & 1) drag(e.clientY)
+      }}
+    >
+      {view && <div className="ruler-view" style={{ top: view.top, height: view.height }} />}
+      {marks.map((m, i) => (
+        <div key={i} className={m.lane ? 'ruler-mark add' : 'ruler-mark remove'} style={{ top: m.top, height: m.height }} />
+      ))}
+    </div>,
+    host,
   )
 }
