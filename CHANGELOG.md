@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-08
+
 ### Added
 - **Overview strip beside the diff.** A narrow strip at the diff's right edge shows where the changes are in the whole file: removed lines in red on its left, added lines in green on its right, as in an editor's overview ruler. A shaded box marks the part on screen. The strip is also the diff's scrollbar: drag the box, or click anywhere on the strip to jump there.
 
