@@ -170,3 +170,21 @@ describe('operation banner', () => {
     expect(lastToast()).toBe('Cherry-pick finished')
   })
 })
+
+describe('Pin button in the header', () => {
+  afterEach(() => localStorage.clear())
+
+  it('pins and unpins the repo, remembered on this computer', async () => {
+    const { pinnedPaths } = await import('./pins')
+    wrap(<RepoView path={PATH} />)
+    const pin = screen.getByRole('button', { name: 'Pin to top' })
+    expect(pin).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(pin)
+    expect(pin).toHaveAttribute('aria-pressed', 'true')
+    expect(pinnedPaths()).toEqual([PATH])
+    expect(JSON.parse(localStorage.getItem('pinnedRepos') ?? '[]')).toEqual([PATH])
+    fireEvent.click(pin)
+    expect(pin).toHaveAttribute('aria-pressed', 'false')
+    expect(pinnedPaths()).toEqual([])
+  })
+})

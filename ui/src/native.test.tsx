@@ -107,6 +107,7 @@ describe('native context menus', () => {
     expect(e.defaultPrevented).toBe(true)
     expect(texts()).toEqual([
       'Open',
+      'Pin to top',
       'Separator',
       'Fetch',
       'Pull',

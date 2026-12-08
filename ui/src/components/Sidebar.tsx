@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useConfig, useRepos } from '../hooks'
 import { useApp } from '../store'
-import { ChevronDown, ChevronRight, FolderPlus, GitPullRequest, House, Moon, Settings as SettingsIcon, Sun } from 'lucide-react'
+import { ChevronDown, ChevronRight, FolderPlus, GitPullRequest, House, Moon, Pin, Settings as SettingsIcon, Sun } from 'lucide-react'
 import { useRepoMenu } from '../repoMenu'
 import { plainInput } from '../lib/inputProps'
 import { BusyDot } from './Busy'
@@ -11,7 +11,11 @@ import { useAddFolder } from '../lib/addFolder'
 import { groupMenu } from '../lib/menus'
 import { showMenu } from '../nativeMenu'
 import { saveThemePref, useTheme } from '../theme'
-import type { RepoSummary } from '../types'
+import { usePins } from '../pins'
+import type { RepoEntry, RepoSummary } from '../types'
+
+/** The Pinned section's id; real group ids are UUIDs, so it can't clash with one. */
+const PINNED = ':pinned'
 
 export function Sidebar() {
   const config = useConfig()
@@ -19,6 +23,7 @@ export function Sidebar() {
   const view = useApp((s) => s.view)
   const setView = useApp((s) => s.setView)
   const summaries = useApp((s) => s.summaries)
+  const pins = usePins()
   const [filter, setFilter] = useState('')
   const repoMenu = useRepoMenu()
   const folder = useAddFolder()
@@ -35,26 +40,31 @@ export function Sidebar() {
 
   // While filtering, groups without a match disappear and the rest open so matches are visible.
   const filtering = filter.trim() !== ''
+  // Pinned repos head the tree in a section of their own, and stay in their group as well. Its
+  // items' keys start "p:" rather than "r:", so each row in the tree has its own key.
   const groups = useMemo(() => {
     const q = filter.trim().toLowerCase()
-    return (config.data?.groups ?? [])
-      .map((g) => ({
-        ...g,
-        repos: (repos.data ?? [])
-          .filter(
-            (r) => r.groupId === g.id && (!q || r.name.toLowerCase().includes(q) || !!summaries[r.path]?.branch?.toLowerCase().includes(q)),
-          )
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
-      }))
-      .filter((g) => !q || g.repos.length > 0)
-  }, [config.data, repos.data, filter, summaries])
+    const matches = (r: RepoEntry) => !q || r.name.toLowerCase().includes(q) || !!summaries[r.path]?.branch?.toLowerCase().includes(q)
+    const byName = (a: RepoEntry, b: RepoEntry) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+    const all = repos.data ?? []
+    const pinned = all.filter((r) => pins.includes(r.path))
+    return [
+      ...(pinned.length ? [{ id: PINNED, name: 'Pinned', prefix: 'p:', repos: pinned.filter(matches).sort(byName) }] : []),
+      ...(config.data?.groups ?? []).map((g) => ({
+        id: g.id,
+        name: g.name,
+        prefix: 'r:',
+        repos: all.filter((r) => r.groupId === g.id && matches(r)).sort(byName),
+      })),
+    ].filter((g) => !q || g.repos.length > 0)
+  }, [config.data, repos.data, filter, summaries, pins])
   // The tree is one Tab stop; arrow keys move within it (like a Windows tree view). The stop is the
   // item last focused, else the open repo, else the first group.
   const treeRef = useRef<HTMLDivElement>(null)
   const [focusKey, setFocusKey] = useState<string | null>(null)
-  const keys = groups.flatMap((g) => ['g:' + g.id, ...(filtering || !collapsed[g.id] ? g.repos.map((r) => 'r:' + r.path) : [])])
-  const activeKey = view.kind === 'repo' ? 'r:' + view.path : null
-  const tabStop = [focusKey, activeKey, keys[0]].find((k) => k && keys.includes(k)) ?? null
+  const keys = groups.flatMap((g) => ['g:' + g.id, ...(filtering || !collapsed[g.id] ? g.repos.map((r) => g.prefix + r.path) : [])])
+  const activeKeys = view.kind === 'repo' ? ['r:' + view.path, 'p:' + view.path] : []
+  const tabStop = [focusKey, ...activeKeys, keys[0]].find((k) => k && keys.includes(k)) ?? null
 
   const focusItem = (key: string | undefined) => {
     const items = treeRef.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []
@@ -68,7 +78,7 @@ export function Sidebar() {
     if (!key) return
     const i = keys.indexOf(key)
     const isGroup = key.startsWith('g:')
-    const groupId = isGroup ? key.slice(2) : (repos.data ?? []).find((r) => 'r:' + r.path === key)?.groupId
+    const groupId = isGroup ? key.slice(2) : groups.find((g) => g.repos.some((r) => g.prefix + r.path === key))?.id
     const open = isGroup && (filtering || !collapsed[key.slice(2)])
     if (e.key === 'ArrowDown') focusItem(keys[i + 1])
     else if (e.key === 'ArrowUp') focusItem(keys[i - 1])
@@ -137,7 +147,7 @@ export function Sidebar() {
           </div>
         )}
         {groups.map((g) => (
-          <div key={g.id} className="group">
+          <div key={g.id} className={`group ${g.id === PINNED ? 'pinned' : ''}`}>
             <button
               className="group-head"
               data-key={'g:' + g.id}
@@ -148,6 +158,7 @@ export function Sidebar() {
               onClick={() => setCollapsed((c) => ({ ...c, [g.id]: !c[g.id] }))}
               onContextMenu={(e) => {
                 e.preventDefault()
+                if (g.id === PINNED) return
                 void showMenu(
                   groupMenu({ name: g.name }, { addFolder: () => void folder.add(g.id), settings: () => setView({ kind: 'settings' }) }),
                 )
@@ -158,6 +169,7 @@ export function Sidebar() {
               ) : (
                 <ChevronDown className="chevron" aria-hidden />
               )}
+              {g.id === PINNED && <Pin className="group-pin" aria-hidden />}
               <span className="group-name">{g.name}</span>
               <span className="count">{g.repos.length}</span>
             </button>
@@ -170,9 +182,9 @@ export function Sidebar() {
                   <button
                     key={r.path}
                     className={`repo-item ${active ? 'active' : ''} ${statusClass(s).split(' ')[1] === 'clean' ? 'quiet' : ''}`}
-                    data-key={'r:' + r.path}
-                    tabIndex={tabStop === 'r:' + r.path ? 0 : -1}
-                    onFocus={() => setFocusKey('r:' + r.path)}
+                    data-key={g.prefix + r.path}
+                    tabIndex={tabStop === g.prefix + r.path ? 0 : -1}
+                    onFocus={() => setFocusKey(g.prefix + r.path)}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setView({ kind: 'repo', path: r.path })}
                     onContextMenu={repoMenu(r.path)}

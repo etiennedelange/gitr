@@ -213,10 +213,14 @@ export function branchNameProblem(name: string): string | null {
 }
 
 /** Names that start with the query first, then names that contain it; each group A to Z. */
-export function rankRepos(repos: RepoEntry[], query: string): RepoEntry[] {
+export function rankRepos(repos: RepoEntry[], query: string, pinned: readonly string[] = []): RepoEntry[] {
   const q = query.trim().toLowerCase()
   const byName = (a: RepoEntry, b: RepoEntry) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-  if (!q) return [...repos].sort(byName)
+  // Before anything is typed, the pinned repos come first, so the ones in use are one Enter away.
+  if (!q) {
+    const isPinned = (r: RepoEntry) => pinned.includes(r.path)
+    return [...repos.filter(isPinned).sort(byName), ...repos.filter((r) => !isPinned(r)).sort(byName)]
+  }
   const starts = repos.filter((r) => r.name.toLowerCase().startsWith(q)).sort(byName)
   const contains = repos.filter((r) => !r.name.toLowerCase().startsWith(q) && r.name.toLowerCase().includes(q)).sort(byName)
   return [...starts, ...contains]

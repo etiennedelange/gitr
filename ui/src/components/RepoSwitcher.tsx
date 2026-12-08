@@ -5,8 +5,10 @@ import { plainInput } from '../lib/inputProps'
 import { rankRepos } from '../lib/git'
 import type { RepoEntry } from '../types'
 import { CountChips, StatusMark } from './Marks'
+import { Pin } from 'lucide-react'
+import { usePins } from '../pins'
 
-/** Ctrl+P: type part of a repo's name, Enter opens it. */
+/** Ctrl+P: type part of a repo's name, Enter opens it. Before typing, pinned repos come first. */
 export function RepoSwitcher({ onClose }: { onClose: () => void }) {
   const repos = useRepos()
   const config = useConfig()
@@ -17,7 +19,8 @@ export function RepoSwitcher({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const list = useRef<HTMLUListElement>(null)
 
-  const matches = useMemo(() => rankRepos(repos.data ?? [], query), [repos.data, query])
+  const pins = usePins()
+  const matches = useMemo(() => rankRepos(repos.data ?? [], query, pins), [repos.data, query, pins])
   const groupName = (id: string) => config.data?.groups.find((g) => g.id === id)?.name ?? ''
   const current = matches[Math.min(index, matches.length - 1)]
 
@@ -92,6 +95,7 @@ export function RepoSwitcher({ onClose }: { onClose: () => void }) {
               >
                 <StatusMark summary={s} />
                 <span className="switch-name">{r.name}</span>
+                {pins.includes(r.path) && <Pin className="switch-pin" aria-label="Pinned" />}
                 <span className="switch-meta">
                   {groupName(r.groupId)}
                   {s?.branch ? ` · ${s.branch}` : ''}

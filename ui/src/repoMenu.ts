@@ -3,6 +3,7 @@ import { notifyError, useBatch, useBatchRunning } from './hooks'
 import { repoMenu } from './lib/menus'
 import { copyText, showMenu } from './nativeMenu'
 import { useApp } from './store'
+import { pinnedPaths, setPinned } from './pins'
 
 /** Returns an onContextMenu handler factory for repo rows (sidebar + dashboard). */
 export function useRepoMenu() {
@@ -11,11 +12,13 @@ export function useRepoMenu() {
   return (path: string) => (e: { preventDefault(): void }) => {
     e.preventDefault()
     const { summaries, setView, toast } = useApp.getState()
+    const pinned = pinnedPaths().includes(path)
     void showMenu(
       repoMenu(
-        { summary: summaries[path], batchRunning },
+        { summary: summaries[path], batchRunning, pinned },
         {
           open: () => setView({ kind: 'repo', path }),
+          togglePin: () => setPinned(path, !pinned),
           // One repo: a single action, so a sign-in window may appear (unlike Fetch all).
           fetch: () => batch.mutate({ op: 'fetch', paths: [path], interactive: true }),
           pull: () => batch.mutate({ op: 'pull', paths: [path], interactive: true }),
