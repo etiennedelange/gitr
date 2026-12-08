@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - **Dragging a split diff's scrollbar moved only that half.** A sideways swipe or Shift + mouse wheel moved both halves, but dragging one half's scrollbar left the other behind. Dragging either scrollbar now moves both; a half whose lines end sooner stops at its end.
 
+### Security
+- **JSON parsing.** Updated `serde_json` to 1.0.157 for RUSTSEC-2026-0649 (a raw JSON value read from a map skipped validation) and RUSTSEC-2026-0650 (deeply nested JSON could overflow the stack). Also updated `pin-project-lite`, whose earlier versions were withdrawn upstream.
+
 ## [0.2.9] - 2026-12-04
 
 ### Added
