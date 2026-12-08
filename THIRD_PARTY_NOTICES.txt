@@ -1310,17 +1310,17 @@ nonempty 0.12.0 (Rust crate)
   Source:  https://github.com/cloudhead/nonempty
   Texts:   [177]
 
-notify 8.2.0 (Rust crate)
+notify 9.0.0 (Rust crate)
   Licence: CC0-1.0
   Source:  https://github.com/notify-rs/notify.git
   Texts:   [178]
 
-notify-debouncer-mini 0.7.0 (Rust crate)
+notify-debouncer-mini 0.8.0 (Rust crate)
   Licence: MIT OR Apache-2.0
   Source:  https://github.com/notify-rs/notify.git
   Texts:   [179] [180]
 
-notify-types 2.1.0 (Rust crate)
+notify-types 2.3.1 (Rust crate)
   Licence: MIT OR Apache-2.0
   Source:  https://github.com/notify-rs/notify.git
   Texts:   [179] [180]
@@ -2150,17 +2150,7 @@ windows-strings 0.5.1 (Rust crate)
   Source:  https://github.com/microsoft/windows-rs
   Texts:   [269] [270]
 
-windows-sys 0.60.2 (Rust crate)
-  Licence: MIT OR Apache-2.0
-  Source:  https://github.com/microsoft/windows-rs
-  Texts:   [269] [270]
-
 windows-sys 0.61.2 (Rust crate)
-  Licence: MIT OR Apache-2.0
-  Source:  https://github.com/microsoft/windows-rs
-  Texts:   [269] [270]
-
-windows-targets 0.53.5 (Rust crate)
   Licence: MIT OR Apache-2.0
   Source:  https://github.com/microsoft/windows-rs
   Texts:   [269] [270]
@@ -2171,11 +2161,6 @@ windows-threading 0.2.1 (Rust crate)
   Texts:   [269] [270]
 
 windows-version 0.1.7 (Rust crate)
-  Licence: MIT OR Apache-2.0
-  Source:  https://github.com/microsoft/windows-rs
-  Texts:   [269] [270]
-
-windows_x86_64_msvc 0.53.1 (Rust crate)
   Licence: MIT OR Apache-2.0
   Source:  https://github.com/microsoft/windows-rs
   Texts:   [269] [270]
@@ -2200,6 +2185,11 @@ wry 0.57.0 (Rust crate)
   Source:  https://github.com/tauri-apps/wry
   Texts:   [69] [273] [274]
 
+xxhash-rust 0.8.21 (Rust crate)
+  Licence: BSL-1.0
+  Source:  https://github.com/DoumanAsh/xxhash-rust
+  Texts:   [275]
+
 yoke 0.8.3 (Rust crate)
   Licence: Unicode-3.0
   Source:  https://github.com/unicode-org/icu4x
@@ -2223,12 +2213,12 @@ zerofrom-derive 0.1.8 (Rust crate)
 zeroize 1.9.0 (Rust crate)
   Licence: Apache-2.0 OR MIT
   Source:  https://github.com/RustCrypto/utils
-  Texts:   [28] [275]
+  Texts:   [28] [276]
 
 zeroize_derive 1.5.0 (Rust crate)
   Licence: Apache-2.0 OR MIT
   Source:  https://github.com/RustCrypto/utils
-  Texts:   [28] [276]
+  Texts:   [28] [277]
 
 zerotrie 0.2.5 (Rust crate)
   Licence: Unicode-3.0
@@ -2248,7 +2238,7 @@ zerovec-derive 0.11.6 (Rust crate)
 zlib-rs 0.6.8 (Rust crate)
   Licence: Zlib
   Source:  https://github.com/trifectatechfoundation/zlib-rs
-  Texts:   [277]
+  Texts:   [278]
 
 zmij 1.0.23 (Rust crate)
   Licence: MIT
@@ -2258,7 +2248,7 @@ zmij 1.0.23 (Rust crate)
 zustand 5.1.0 (npm package)
   Licence: MIT
   Source:  https://github.com/pmndrs/zustand
-  Texts:   [278]
+  Texts:   [279]
 
 
 LICENCE TEXTS
@@ -12600,7 +12590,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
------ [178] used by: notify 8.2.0
+----- [178] used by: notify 9.0.0
 
 Creative Commons CC0 1.0 Universal
 
@@ -12645,7 +12635,7 @@ For these and/or other purposes and motivations, and without any expectation of 
      d. Affirmer understands and acknowledges that Creative Commons is not a party to this document and has no duty or obligation with respect to this CC0 or use of the Work.
 
 
------ [179] used by: notify-debouncer-mini 0.7.0, notify-types 2.1.0
+----- [179] used by: notify-debouncer-mini 0.8.0, notify-types 2.3.1
 
 Apache License
                         Version 2.0, January 2004
@@ -12850,7 +12840,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
------ [180] used by: notify-debouncer-mini 0.7.0, notify-types 2.1.0
+----- [180] used by: notify-debouncer-mini 0.8.0, notify-types 2.3.1
 
 Copyright (c) 2023 Notify Contributors
 
@@ -17480,7 +17470,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/window-vibrancy.git
 Creator: Person: Daniel Thompson-Yvetot
 
 
------ [269] used by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.60.2, windows-sys 0.61.2, windows-targets 0.53.5, windows-threading 0.2.1, windows-version 0.1.7, windows_x86_64_msvc 0.53.1
+----- [269] used by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
 
 Apache License
                            Version 2.0, January 2004
@@ -17685,7 +17675,7 @@ Apache License
    limitations under the License.
 
 
------ [270] used by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.60.2, windows-sys 0.61.2, windows-targets 0.53.5, windows-threading 0.2.1, windows-version 0.1.7, windows_x86_64_msvc 0.53.1
+----- [270] used by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
 
 MIT License
 
@@ -17804,7 +17794,34 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/wry.git
 Creator: Person: Daniel Thompson-Yvetot
 
 
------ [275] used by: zeroize 1.9.0
+----- [275] used by: xxhash-rust 0.8.21
+
+Boost Software License - Version 1.0 - August 17th, 2003
+
+Permission is hereby granted, free of charge, to any person or organization
+obtaining a copy of the software and accompanying documentation covered by
+this license (the "Software") to use, reproduce, display, distribute,
+execute, and transmit the Software, and to prepare derivative works of the
+Software, and to permit third-parties to whom the Software is furnished to
+do so, all subject to the following:
+
+The copyright notices in the Software and this entire statement, including
+the above license grant, this restriction and the following disclaimer,
+must be included in all copies of the Software, in whole or in part, and
+all derivative works of the Software, unless such copies or derivative
+works are solely in the form of machine-executable object code generated by
+a source language processor.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+----- [276] used by: zeroize 1.9.0
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -17833,7 +17850,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
------ [276] used by: zeroize_derive 1.5.0
+----- [277] used by: zeroize_derive 1.5.0
 
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 
@@ -17862,7 +17879,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
------ [277] used by: zlib-rs 0.6.8
+----- [278] used by: zlib-rs 0.6.8
 
 (C) 2024 Trifecta Tech Foundation 
 
@@ -17885,7 +17902,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
------ [278] used by: zustand 5.1.0
+----- [279] used by: zustand 5.1.0
 
 MIT License
 
