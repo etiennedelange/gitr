@@ -188,7 +188,7 @@ export function RepoView({ path }: { path: string }) {
               className="icon"
               disabled={busy}
               onClick={() => fetch.mutate([])}
-              aria-label={busyOp === 'fetching' ? 'Fetching…' : 'Fetch'}
+              aria-label={busyOp === 'fetching' ? 'Fetching' : 'Fetch'}
               title={fetchTitle}
             >
               <CloudSync className={`ico ${busyOp === 'fetching' ? 'pulse' : ''}`} aria-hidden />
@@ -197,7 +197,7 @@ export function RepoView({ path }: { path: string }) {
               className={`icon ${s?.behind ? 'counted next next-behind' : s ? 'idle' : ''}`}
               disabled={busy || !!s?.operation}
               onClick={() => pull.mutate([])}
-              aria-label={busyOp === 'pulling' ? 'Pulling…' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
+              aria-label={busyOp === 'pulling' ? 'Pulling' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
               title={pullTitle}
             >
               <CloudDownload className={`ico ${busyOp === 'pulling' ? 'pulse' : ''}`} aria-hidden />
@@ -210,7 +210,7 @@ export function RepoView({ path }: { path: string }) {
             <button
               className={`icon ${s?.ahead ? 'counted next next-ahead' : s?.upstream ? 'idle' : ''}`}
               disabled={busy || s?.detached}
-              aria-label={busyOp === 'pushing' ? 'Pushing…' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
+              aria-label={busyOp === 'pushing' ? 'Pushing' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
               title={pushTitle}
               onClick={push}
             >
@@ -222,9 +222,10 @@ export function RepoView({ path }: { path: string }) {
               ) : null}
             </button>
           </div>
+          {/* What the repo is doing (fetch, commit, …) and Stop, next to the buttons that start most of it. */}
+          <BusyChip path={path} />
         </div>
         <div className="spacer" />
-        <BusyChip path={path} />
         <div className="head-actions">
           {s?.remote && <DropMenu label={`Open in ${s.remote.kind === 'ado' ? 'ADO' : 'GitHub'}`} icon={Globe} items={remoteItems} />}
           <DropMenu label="Open" icon={FolderOpen} items={openItems} />

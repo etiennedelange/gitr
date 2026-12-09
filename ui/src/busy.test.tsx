@@ -115,7 +115,7 @@ describe('busy repositories', () => {
     setBusy('committing')
     expect(within(row).queryByRole('status')).toBeNull()
     await sleep(BUSY_DISPLAY_DELAY + 50)
-    expect(within(row).getByRole('status')).toHaveTextContent('Committing…')
+    expect(within(row).getByRole('status')).toHaveTextContent('Committing')
     // A quick operation stays on screen for the minimum time instead of flashing off.
     setBusy(null)
     expect(within(row).getByRole('status')).toBeInTheDocument()
@@ -129,7 +129,7 @@ describe('busy repositories', () => {
     expect(within(item).queryByRole('status')).toBeNull()
     setBusy('pulling')
     await sleep(BUSY_DISPLAY_DELAY + 50)
-    expect(within(item).getByRole('status')).toHaveAttribute('title', 'Pulling…')
+    expect(within(item).getByRole('status')).toHaveAttribute('title', 'Pulling')
   })
 
   it('repo view disables every write while busy and shows the operation', async () => {
@@ -152,7 +152,7 @@ describe('busy repositories', () => {
     setBusy('committing')
     await sleep(BUSY_DISPLAY_DELAY + 50)
     expect(screen.getByRole('status')).toHaveTextContent('Committing')
-    expect(button('Committing…')).toBeDisabled()
+    expect(button('Committing')).toBeDisabled()
     writes().forEach((b) => expect(b).toBeDisabled())
 
     // Keyboard and double-click don't sneak a write in.

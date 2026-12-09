@@ -233,7 +233,7 @@ export function CommitBox({ path, stagedCount, branch }: Props) {
       <div className="commit-actions send">
         <button className="primary commit-main" disabled={!canCommit} onClick={() => commit(false)} title="Ctrl+Enter">
           {busyOp === 'committing'
-            ? 'Committing…'
+            ? 'Committing'
             : amend
               ? `Amend last commit${branch ? ` on ${branch}` : ''}`
               : `Commit${stagedCount ? ` ${stagedCount} file${stagedCount === 1 ? '' : 's'}` : ''}${branch ? ` to ${branch}` : ''}`}

@@ -9,7 +9,7 @@ function batchText(p: BatchProgress): string {
   const msg = p.message ? ` · ${p.message}` : ''
   switch (p.state) {
     case 'running':
-      return p.op === 'fetch' ? 'Fetching…' : 'Pulling…'
+      return p.op === 'fetch' ? 'Fetching' : 'Pulling'
     case 'ok':
       return p.message ?? (p.op === 'fetch' ? 'Fetched' : 'Pulled')
     case 'skipped':
