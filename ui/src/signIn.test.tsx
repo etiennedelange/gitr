@@ -134,8 +134,8 @@ describe('sign-in banner', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     // The backend reports the repo as running again, so for a moment nothing "needs sign-in".
     act(() => useApp.getState().setBatch({ ...ok('C:/w/a'), state: 'running' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Signing in…')
-    expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Signing in')
+    expect(screen.getByRole('button', { name: 'Signing in' })).toBeDisabled()
     vi.mocked(api.runBatch).mockResolvedValue([])
     await act(async () => finish([ok('C:/w/a')]))
     expect(screen.queryByRole('alert')).toBeNull()

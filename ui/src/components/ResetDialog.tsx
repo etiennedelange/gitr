@@ -69,7 +69,7 @@ export function ResetDialog(props: {
             ? `${plural(p.leaving, 'commit')} ${p.leaving === 1 ? 'leaves the branch. Its' : 'leave the branch. Their'} changes stay in your working tree.`
             : preview.isError
               ? null
-              : 'Counting the commits that leave the branch…'}
+              : 'Counting the commits that leave the branch'}
         </p>
         {preview.isError && <div className="banner error small selectable">{errorMessage(preview.error)}</div>}
 

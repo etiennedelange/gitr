@@ -380,7 +380,7 @@ export function DiffView({ repo, source, note, conflicted }: { repo: string; sou
         >
           {(diff.isLoading || (!settled && !diff.data)) && (
             <div className="empty loading" role="status">
-              Loading…
+              Loading
             </div>
           )}
           {diff.isError && <div className="banner error selectable">{errorMessage(diff.error)}</div>}
