@@ -2188,6 +2188,10 @@ button.link.card-name {
 .repo-head .title {
   flex: 1 1 320px;
 }
+/* The title takes the free space, so the upstream name isn't cut short for an empty gap. */
+.repo-head > .spacer {
+  flex: 0;
+}
 /* Pin beside the repo name: an outline that appears on hover or focus while unpinned, filled once pinned. */
 .repo-head .pin-toggle {
   width: var(--ctl-sm);
@@ -2224,7 +2228,7 @@ button.link.card-name {
   white-space: nowrap;
 }
 .branch-line {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   gap: var(--s3);
@@ -2268,8 +2272,9 @@ button.branch-name .ico {
   font-size: var(--fs-sm);
   color: var(--ink-3);
 }
-.repo-head .badge {
-  font-size: var(--fs-sm);
+/* The sync capsule follows the upstream; it never shrinks, the upstream gives way. */
+.repo-head .title .icon-group {
+  flex: none;
 }
 .head-actions {
   display: flex;
@@ -2285,12 +2290,14 @@ button.branch-name .ico {
   border: 1px solid var(--line);
   border-radius: calc(var(--r) + 3px);
   background: var(--raised);
-  box-shadow: var(--shadow-card);
 }
 .icon-group button.icon {
   width: calc(var(--ctl) - 2px);
   height: calc(var(--ctl) - 6px);
   border-radius: var(--r);
+}
+/* Full ink, but Pull and Push keep their state's colour (blue, green) when something waits. */
+.icon-group button.icon:not(.next) {
   color: var(--ink);
 }
 .icon-group button.icon .ico {
@@ -2298,8 +2305,8 @@ button.branch-name .ico {
 }
 .icon-group button.icon.counted {
   width: auto;
-  gap: var(--s1);
-  padding: 0 var(--s3) 0 var(--s2);
+  gap: var(--s2);
+  padding: 0 var(--s4);
 }
 button.icon.next.next-behind {
   background: color-mix(in oklab, var(--blue-ink) 10%, transparent);
@@ -2318,6 +2325,10 @@ button.icon.next.next-ahead:hover:not(:disabled) {
   opacity: 0.6;
 }
 button.icon .count {
+  /* In the button's ink: blue for Pull, green for Push (the plain .count is grey). */
+  margin-left: 0;
+  color: inherit;
+  font-weight: 600;
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
 }

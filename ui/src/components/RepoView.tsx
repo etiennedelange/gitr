@@ -181,21 +181,8 @@ export function RepoView({ path }: { path: string }) {
             ) : s ? (
               <span className="upstream none">No upstream</span>
             ) : null}
-            {s?.behind ? (
-              <span className="badge behind" title={`${s.behind} behind ${s.upstream ?? 'upstream'}`}>
-                ↓{s.behind}
-              </span>
-            ) : null}
-            {s?.ahead ? (
-              <span className="badge ahead" title={`${s.ahead} ahead of ${s.upstream ?? 'upstream'}`}>
-                ↑{s.ahead}
-              </span>
-            ) : null}
           </span>
-        </div>
-        <div className="spacer" />
-        <BusyChip path={path} />
-        <div className="head-actions">
+          {/* Beside the branch it syncs, close to where the mouse works (lists, commit box). */}
           <div className="icon-group" role="group" aria-label="Sync">
             <button
               className="icon"
@@ -235,7 +222,10 @@ export function RepoView({ path }: { path: string }) {
               ) : null}
             </button>
           </div>
-          <span className="toolbar-sep" aria-hidden />
+        </div>
+        <div className="spacer" />
+        <BusyChip path={path} />
+        <div className="head-actions">
           {s?.remote && <DropMenu label={`Open in ${s.remote.kind === 'ado' ? 'ADO' : 'GitHub'}`} icon={Globe} items={remoteItems} />}
           <DropMenu label="Open" icon={FolderOpen} items={openItems} />
         </div>
