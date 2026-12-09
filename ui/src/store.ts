@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { BatchProgress, CmdError, Config, RepoSummary } from './types'
+import { terminalLine } from './lib/terminalText'
 import { freshKind, stillFresh, type FreshKind, type Filter, type SortKey } from './lib/git'
 
 export type View = { kind: 'dashboard' } | { kind: 'settings' } | { kind: 'repo'; path: string }
@@ -187,13 +188,13 @@ export const useApp = create<AppStore>((set) => ({
     set((st) => {
       const run = st.hookRuns[path]
       if (!run || run.failed) return {}
-      return { hookRuns: { ...st.hookRuns, [path]: { ...run, lines: [...run.lines, line].slice(-MAX_HOOK_LINES) } } }
+      return { hookRuns: { ...st.hookRuns, [path]: { ...run, lines: [...run.lines, terminalLine(line)].slice(-MAX_HOOK_LINES) } } }
     }),
   hookFailed: (path, error, retry) =>
     set((st) => {
       const run = st.hookRuns[path]
       // Without streamed lines (e.g. the hook printed nothing live), show git's output.
-      const lines = run?.lines.length ? run.lines : (error.detail ?? '').split('\n').filter(Boolean)
+      const lines = run?.lines.length ? run.lines : (error.detail ?? '').split('\n').map(terminalLine).filter(Boolean)
       return { hookRuns: { ...st.hookRuns, [path]: { op: retry.kind, lines, failed: { error, retry } } } }
     }),
   clearHookRun: (path) =>

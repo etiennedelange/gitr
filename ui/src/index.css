@@ -2284,12 +2284,17 @@ button.branch-name .ico {
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: calc(var(--r) + 3px);
-  background: color-mix(in oklab, var(--raised), transparent 40%);
+  background: var(--raised);
+  box-shadow: var(--shadow-card);
 }
 .icon-group button.icon {
   width: calc(var(--ctl) - 2px);
   height: calc(var(--ctl) - 6px);
   border-radius: var(--r);
+  color: var(--ink);
+}
+.icon-group button.icon .ico {
+  stroke-width: 2;
 }
 .icon-group button.icon.counted {
   width: auto;
@@ -2310,7 +2315,7 @@ button.icon.next.next-ahead:hover:not(:disabled) {
 }
 /* Pull or Push with nothing waiting recedes, so the one that matters stands out. */
 .icon-group button.icon.idle:not(:hover):not(:focus-visible) .ico {
-  opacity: 0.55;
+  opacity: 0.6;
 }
 button.icon .count {
   font-size: var(--fs-sm);
@@ -4029,9 +4034,15 @@ button.icon.stop:hover:not(:disabled) {
   padding: var(--s2) var(--s5) var(--s2) var(--s6);
 }
 .hook-panel .hook-title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--s3);
   min-width: 0;
   font-weight: 600;
+}
+.hook-panel .hook-title .ico {
+  color: inherit;
 }
 .hook-panel.running .hook-title {
   color: var(--ink-2);
@@ -4051,14 +4062,19 @@ button.icon.stop:hover:not(:disabled) {
 }
 .hook-output {
   max-height: 220px;
-  margin: 0;
-  padding: var(--s4) var(--s6);
+  /* Inset in the panel, so the output reads as part of the message above it. */
+  margin: 0 var(--s5) var(--s4) var(--s6);
+  padding: var(--s3) var(--s4);
   overflow: auto;
-  border-top: 1px solid var(--line-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
   background: var(--field);
-  font: var(--fs-mono) / 1.5 var(--font-mono);
+  font: var(--fs-sm) / 1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.hook-panel.failed .hook-output {
+  border-color: color-mix(in oklab, var(--red-ink) 22%, transparent);
 }
 
 /* ---------------------------------------------------------------- dialogs */
