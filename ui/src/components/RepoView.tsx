@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
+  CloudDownload,
+  CloudSync,
+  CloudUpload,
   Code,
   FolderOpen,
   GitBranch,
   GitMerge,
   Globe,
   Pin,
-  RefreshCw,
   SquareTerminal,
 } from 'lucide-react'
 import { ask } from '@tauri-apps/plugin-dialog'
@@ -63,9 +63,25 @@ export function RepoView({ path }: { path: string }) {
   // Shared backend state: also covers commits, staging, branch work and Fetch all on this repo.
   const busyOp = useBusy(path)
   const busy = !!busyOp
+  const branch = s?.branch ?? null
+  // Tooltips say what each sync button does here, so the three never need decoding.
+  const upstream = s?.upstream ?? 'the remote'
+  const plural = (n: number) => `${n} commit${n === 1 ? '' : 's'}`
+  const fetchTitle = `Fetch: check ${upstream} for new commits (your files stay as they are)`
+  const pullTitle = s?.operation
+    ? `${operationTitle(s.operation)}: finish or abort it first`
+    : s?.behind
+      ? `Pull: bring ${plural(s.behind)} from ${upstream} into ${branch ?? 'this branch'}`
+      : `Pull: nothing new on ${upstream} since the last fetch`
+  const pushTitle = s?.detached
+    ? 'Detached HEAD: check out a branch to push'
+    : !s?.upstream
+      ? `Push: publish ${branch ?? 'this branch'} to the remote`
+      : s.ahead
+        ? `Push: send ${plural(s.ahead)} to ${s.upstream}`
+        : `Push: nothing to send, ${s.upstream} is up to date`
 
   const open = (target: LinkTarget) => api.openRemote(path, target).catch(notifyError)
-  const branch = s?.branch ?? null
 
   const continueOperation = async () => {
     if (!s?.operation) return
@@ -186,18 +202,18 @@ export function RepoView({ path }: { path: string }) {
               disabled={busy}
               onClick={() => fetch.mutate([])}
               aria-label={busyOp === 'fetching' ? 'Fetching…' : 'Fetch'}
-              title="Fetch from the remote"
+              title={fetchTitle}
             >
-              <RefreshCw className="ico" aria-hidden />
+              <CloudSync className={`ico ${busyOp === 'fetching' ? 'pulse' : ''}`} aria-hidden />
             </button>
             <button
-              className={`icon ${s?.behind ? 'counted next next-behind' : ''}`}
+              className={`icon ${s?.behind ? 'counted next next-behind' : s ? 'idle' : ''}`}
               disabled={busy || !!s?.operation}
               onClick={() => pull.mutate([])}
               aria-label={busyOp === 'pulling' ? 'Pulling…' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
-              title={s?.operation ? `${operationTitle(s.operation)}: finish or abort it first` : 'Pull (fast-forward)'}
+              title={pullTitle}
             >
-              <ArrowDownToLine className={`ico ${busyOp === 'pulling' ? 'pulse' : ''}`} aria-hidden />
+              <CloudDownload className={`ico ${busyOp === 'pulling' ? 'pulse' : ''}`} aria-hidden />
               {s?.behind ? (
                 <span className="count" aria-hidden>
                   {s.behind}
@@ -205,13 +221,13 @@ export function RepoView({ path }: { path: string }) {
               ) : null}
             </button>
             <button
-              className={`icon ${s?.ahead ? 'counted next next-ahead' : ''}`}
+              className={`icon ${s?.ahead ? 'counted next next-ahead' : s?.upstream ? 'idle' : ''}`}
               disabled={busy || s?.detached}
               aria-label={busyOp === 'pushing' ? 'Pushing…' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
-              title={s?.detached ? 'Detached HEAD: check out a branch to push' : 'Push your commits'}
+              title={pushTitle}
               onClick={push}
             >
-              <ArrowUpFromLine className={`ico ${busyOp === 'pushing' ? 'pulse' : ''}`} aria-hidden />
+              <CloudUpload className={`ico ${busyOp === 'pushing' ? 'pulse' : ''}`} aria-hidden />
               {s?.ahead ? (
                 <span className="count" aria-hidden>
                   {s.ahead}
@@ -302,7 +318,7 @@ export function RepoView({ path }: { path: string }) {
       <div role="tabpanel" id="repo-panel" aria-labelledby={`tab-${tab}`} className="repo-panel">
         {tab === 'changes' && <Changes path={path} />}
         {tab === 'history' && <History path={path} remote={s?.remote ?? null} />}
-        {tab === 'branches' && <Branches path={path} remote={s?.remote ?? null} />}
+        {tab === 'branches' && <Branches path={path} remote={s?.remote ?? null} onSwitched={() => setTab('changes')} />}
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpFromLine, Code, Ellipsis, GitBranch, SquareTerminal } from 'lucide-react'
+import { CloudDownload, CloudUpload, Code, Ellipsis, GitBranch, SquareTerminal } from 'lucide-react'
 import { api } from '../api'
 import { notifyError, useBatch, useBatchRunning } from '../hooks'
 import { useApp, type Fresh } from '../store'
@@ -192,7 +192,7 @@ function RepoCard({
         batch.mutate({ op: 'pull', paths: [repo.path], interactive: true })
       }}
     >
-      <ArrowDownToLine className="ico" aria-hidden />
+      <CloudDownload className="ico" aria-hidden />
       Pull ↓{behind}
     </button>
   )
@@ -207,7 +207,7 @@ function RepoCard({
         void pushFromCard(repo.path, repo.name, ahead)
       }}
     >
-      <ArrowUpFromLine className="ico" aria-hidden />
+      <CloudUpload className="ico" aria-hidden />
       Push ↑{ahead}
     </button>
   )

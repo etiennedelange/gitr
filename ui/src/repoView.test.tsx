@@ -54,6 +54,22 @@ vi.mock('./api', () => ({
     abortOperation: vi.fn(() => Promise.resolve()),
     skipOperation: vi.fn(() => Promise.resolve({ kind: 'done' })),
     openWith: vi.fn(() => Promise.resolve()),
+    branches: vi.fn(() =>
+      Promise.resolve(
+        ['main', 'feature'].map((name) => ({
+          name,
+          remote: false,
+          isHead: name === 'main',
+          upstream: null,
+          ahead: 0,
+          behind: 0,
+          gone: false,
+          sha: 'a',
+          committedAt: 0,
+        })),
+      ),
+    ),
+    checkout: vi.fn(() => Promise.resolve()),
   },
   errorMessage: (e: unknown) => (e && typeof e === 'object' && 'message' in e ? (e as { message: string }).message : String(e)),
   errorDetail: () => null,
@@ -186,5 +202,26 @@ describe('Pin button in the header', () => {
     fireEvent.click(pin)
     expect(pin).toHaveAttribute('aria-pressed', 'false')
     expect(pinnedPaths()).toEqual([])
+  })
+})
+
+describe('Switching branch from the Branches tab', () => {
+  it('returns to the Changes tab after a double-click checkout', async () => {
+    wrap(<RepoView path={PATH} />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Branches' }))
+    fireEvent.doubleClick(await screen.findByText('feature'))
+    await flush()
+    expect(api.checkout).toHaveBeenCalledWith(PATH, 'feature', false)
+    expect(screen.getByRole('tab', { name: /Changes/ })).toHaveAttribute('aria-selected', 'true')
+  })
+})
+
+describe('Sync button tooltips', () => {
+  it('say what Pull and Push will do with the waiting commits', () => {
+    useApp.setState({ summaries: { [PATH]: summary({ behind: 2, ahead: 1 }) } })
+    wrap(<RepoView path={PATH} />)
+    expect(screen.getByRole('button', { name: 'Pull (2)' })).toHaveAttribute('title', 'Pull: bring 2 commits from origin/main into main')
+    expect(screen.getByRole('button', { name: 'Push (1)' })).toHaveAttribute('title', 'Push: send 1 commit to origin/main')
+    expect(screen.getByRole('button', { name: 'Fetch' }).title).toMatch(/^Fetch: check origin\/main for new commits/)
   })
 })

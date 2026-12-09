@@ -2308,6 +2308,10 @@ button.icon.next.next-behind:hover:not(:disabled) {
 button.icon.next.next-ahead:hover:not(:disabled) {
   background: color-mix(in oklab, var(--green-ink) 16%, transparent);
 }
+/* Pull or Push with nothing waiting recedes, so the one that matters stands out. */
+.icon-group button.icon.idle:not(:hover):not(:focus-visible) .ico {
+  opacity: 0.55;
+}
 button.icon .count {
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;

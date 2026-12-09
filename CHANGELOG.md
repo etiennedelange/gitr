@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Checking out a branch takes you back to Changes.** Double-clicking a branch on the Branches tab (or using Checkout, its menu or Create & checkout) now returns to the Changes tab once the switch is done.
+- **Clearer Fetch, Pull and Push buttons.** All three now use a cloud, for the remote: Fetch is a cloud with circling arrows (check for news, files untouched), Pull a cloud with an arrow down, Push a cloud with an arrow up. Pull or Push with nothing waiting is dimmed, so the one with work to do stands out, and each tooltip says what it will do here, for example "Pull: bring 2 commits from origin/main into main". The dashboard, cards and Commit & push button use the same icons.
+
 ## [0.2.12] - 2026-12-08
 
 ### Added

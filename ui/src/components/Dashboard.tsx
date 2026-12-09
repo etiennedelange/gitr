@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowDownToLine,
+  CloudDownload,
+  CloudSync,
   Code,
   Ellipsis,
   FolderGit2,
   FolderPlus,
   LayoutGrid,
   LayoutList,
-  RefreshCw,
   RotateCw,
   Rows3,
   ScanSearch,
@@ -278,7 +278,7 @@ export function Dashboard() {
             aria-label={`Fetch ${showingAll ? 'all' : 'shown'}`}
             title={showingAll ? 'Fetch all (Ctrl+Shift+F)' : 'Fetch the shown repositories (Ctrl+Shift+F fetches all)'}
           >
-            <RefreshCw className="ico" aria-hidden />
+            <CloudSync className="ico" aria-hidden />
           </button>
           <button
             className="icon"
@@ -287,7 +287,7 @@ export function Dashboard() {
             aria-label={`Pull ${showingAll ? 'all' : 'shown'}`}
             title={showingAll ? 'Pull all (Ctrl+Shift+P)' : 'Pull the shown repositories (Ctrl+Shift+P pulls all)'}
           >
-            <ArrowDownToLine className="ico" aria-hidden />
+            <CloudDownload className="ico" aria-hidden />
           </button>
         </div>
         <span className="toolbar-sep" aria-hidden />
@@ -519,7 +519,7 @@ export function Dashboard() {
                         batch.mutate({ op: 'pull', paths: [repo.path], interactive: true })
                       }}
                     >
-                      <ArrowDownToLine className="ico" aria-hidden />
+                      <CloudDownload className="ico" aria-hidden />
                     </button>
                     <button
                       className="icon"
