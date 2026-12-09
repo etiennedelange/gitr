@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  Cloud,
   CloudDownload,
-  CloudSync,
   Code,
   Ellipsis,
   FolderGit2,
@@ -278,7 +278,7 @@ export function Dashboard() {
             aria-label={`Fetch ${showingAll ? 'all' : 'shown'}`}
             title={showingAll ? 'Fetch all (Ctrl+Shift+F)' : 'Fetch the shown repositories (Ctrl+Shift+F fetches all)'}
           >
-            <CloudSync className="ico" aria-hidden />
+            <Cloud className="ico" aria-hidden />
           </button>
           <button
             className="icon"

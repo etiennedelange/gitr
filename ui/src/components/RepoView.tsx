@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
+  Cloud,
   CloudDownload,
-  CloudSync,
   CloudUpload,
   Code,
   FolderOpen,
@@ -202,7 +202,7 @@ export function RepoView({ path }: { path: string }) {
               aria-label={syncRun === 'fetch' ? 'Stop fetching' : 'Fetch'}
               title={syncRun === 'fetch' ? runTitle : fetchTitle}
             >
-              <CloudSync className={`ico ${syncRun === 'fetch' ? 'pulse' : ''}`} aria-hidden />
+              <Cloud className={`ico ${syncRun === 'fetch' ? 'pulse' : ''}`} aria-hidden />
               {syncRun === 'fetch' && stopIcon}
             </button>
             <button
