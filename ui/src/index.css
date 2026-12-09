@@ -2325,6 +2325,38 @@ button.icon.next.next-ahead:hover:not(:disabled) {
 .icon-group button.icon:disabled .count {
   opacity: 0.4;
 }
+/* The running fetch, pull or push: its icon pulses in its colour; pointed at, it becomes Stop. */
+.icon-group button.icon.running-fetch {
+  color: var(--accent-text);
+}
+.icon-group button.icon.running-pull {
+  color: var(--blue-ink);
+}
+.icon-group button.icon.running-push {
+  color: var(--green-ink);
+}
+.icon-group button.icon.running {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+.icon-group button.icon .stop-ico {
+  display: none;
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+}
+.icon-group button.icon.running:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--red-ink) 14%, transparent);
+  color: var(--red-ink);
+}
+.icon-group button.icon.running:is(:hover, :focus-visible) .ico {
+  color: inherit;
+}
+.icon-group button.icon.running:is(:hover, :focus-visible) .stop-ico {
+  display: block;
+}
+.icon-group button.icon.running:is(:hover, :focus-visible) .ico:not(.stop-ico) {
+  display: none;
+}
 /* Pull or Push with nothing waiting recedes, so the one that matters stands out. */
 .icon-group button.icon.idle:not(:disabled):not(:hover):not(:focus-visible) .ico {
   opacity: 0.6;

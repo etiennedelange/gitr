@@ -208,6 +208,23 @@ describe('busy repositories', () => {
     expect(api.cancelOperation).toHaveBeenCalledWith(PATH)
   })
 
+  it('a running fetch shows on the Fetch button, which stops it; no busy pill', async () => {
+    wrap(<RepoView path={PATH} />)
+    await screen.findByText('a.ts', { selector: '.fname' })
+    setBusy('fetching')
+    await sleep(BUSY_DISPLAY_DELAY + 50)
+    const fetchButton = button('Stop fetching')
+    expect(fetchButton).toBeEnabled()
+    expect(fetchButton).toHaveClass('running')
+    expect(button(/Pull/)).toBeDisabled()
+    expect(button(/^Push/)).toBeDisabled()
+    expect(screen.queryByRole('status')).toBeNull()
+    await act(async () => fireEvent.click(fetchButton))
+    expect(ask).not.toHaveBeenCalled()
+    expect(api.cancelOperation).toHaveBeenCalledWith(PATH)
+    expect(api.runBatch).not.toHaveBeenCalled()
+  })
+
   it('dashboard Stop stops a fetch without asking and without selecting the row', async () => {
     wrap(<Dashboard />)
     const row = (await screen.findByRole('button', { name: 'repo' })).closest('.row') as HTMLElement

@@ -24,10 +24,10 @@ export function StopButton({ path, op }: { path: string; op: string }) {
 /** "fetching" → "Fetching": operation names are stored lower case. No ellipsis: the spinner beside it shows it runs. */
 export const opLabel = (op: string) => `${op.charAt(0).toUpperCase()}${op.slice(1)}`
 
-/** The repo's running operation as a chip, or nothing while it is idle. */
-export function BusyChip({ path }: { path: string }) {
+/** The repo's running operation as a chip, or nothing while it is idle or the op is in `except` (shown elsewhere). */
+export function BusyChip({ path, except = [] }: { path: string; except?: string[] }) {
   const op = useBusy(path, BUSY_MIN_VISIBLE)
-  return op ? <Chip path={path} op={op} /> : null
+  return op && !except.includes(op) ? <Chip path={path} op={op} /> : null
 }
 
 /** A running operation: a small spinner, its name in sentence case, and a Stop key, as one quiet chip. */

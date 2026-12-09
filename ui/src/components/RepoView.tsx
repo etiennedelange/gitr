@@ -10,6 +10,7 @@ import {
   GitMerge,
   Globe,
   Pin,
+  Square,
   SquareTerminal,
 } from 'lucide-react'
 import { ask } from '@tauri-apps/plugin-dialog'
@@ -19,6 +20,7 @@ import { canContinue, canSkip, operationNoun, operationTitle } from '../lib/oper
 import { reportOutcome, runIntegrate } from '../lib/integrate'
 import { abortOperation as abortOp } from '../lib/abortOperation'
 import { runPush } from '../lib/send'
+import { stopOperation } from '../lib/stop'
 import { notifyError, useAction, useBusy, useRepos } from '../hooks'
 import { useApp } from '../store'
 import { setPinned, usePins } from '../pins'
@@ -26,9 +28,12 @@ import type { LinkTarget } from '../types'
 import { Changes } from './Changes'
 import { Branches } from './Branches'
 import { History } from './History'
-import { BusyChip } from './Busy'
+import { BusyChip, opLabel } from './Busy'
 import { HookPanel } from './HookPanel'
 import { DropMenu, type DropMenuItem } from './DropMenu'
+
+// Shown on the sync buttons themselves, so the busy pill skips them.
+const SYNC_OPS = ['fetching', 'pulling', 'pushing']
 
 type Tab = 'changes' | 'history' | 'branches'
 const TABS: Tab[] = ['changes', 'history', 'branches']
@@ -64,6 +69,12 @@ export function RepoView({ path }: { path: string }) {
   const busyOp = useBusy(path)
   const busy = !!busyOp
   const branch = s?.branch ?? null
+  // A running fetch, pull or push shows on its own button: it pulses, and a click stops it.
+  const syncRun = busyOp === 'fetching' ? 'fetch' : busyOp === 'pulling' ? 'pull' : busyOp === 'pushing' ? 'push' : null
+  const stop = () => busyOp && void stopOperation(path, busyOp)
+  const runTitle = busyOp ? `${opLabel(busyOp)}: click to stop` : ''
+  const runClass = (kind: string) => (syncRun === kind ? ` running running-${kind}` : '')
+  const stopIcon = <Square className="ico stop-ico" aria-hidden />
   // Tooltips say what each sync button does here, so the three never need decoding.
   const upstream = s?.upstream ?? 'the remote'
   const plural = (n: number) => `${n} commit${n === 1 ? '' : 's'}`
@@ -185,22 +196,24 @@ export function RepoView({ path }: { path: string }) {
           {/* Beside the branch it syncs, close to where the mouse works (lists, commit box). */}
           <div className="icon-group" role="group" aria-label="Sync">
             <button
-              className="icon"
-              disabled={busy}
-              onClick={() => fetch.mutate([])}
-              aria-label={busyOp === 'fetching' ? 'Fetching' : 'Fetch'}
-              title={fetchTitle}
+              className={`icon${runClass('fetch')}`}
+              disabled={busy && syncRun !== 'fetch'}
+              onClick={() => (syncRun === 'fetch' ? stop() : fetch.mutate([]))}
+              aria-label={syncRun === 'fetch' ? 'Stop fetching' : 'Fetch'}
+              title={syncRun === 'fetch' ? runTitle : fetchTitle}
             >
-              <CloudSync className={`ico ${busyOp === 'fetching' ? 'pulse' : ''}`} aria-hidden />
+              <CloudSync className={`ico ${syncRun === 'fetch' ? 'pulse' : ''}`} aria-hidden />
+              {syncRun === 'fetch' && stopIcon}
             </button>
             <button
-              className={`icon ${s?.behind ? 'counted next next-behind' : s ? 'idle' : ''}`}
-              disabled={busy || !!s?.operation}
-              onClick={() => pull.mutate([])}
-              aria-label={busyOp === 'pulling' ? 'Pulling' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
-              title={pullTitle}
+              className={`icon ${s?.behind ? 'counted next next-behind' : s ? 'idle' : ''}${runClass('pull')}`}
+              disabled={(busy && syncRun !== 'pull') || (!busy && !!s?.operation)}
+              onClick={() => (syncRun === 'pull' ? stop() : pull.mutate([]))}
+              aria-label={syncRun === 'pull' ? 'Stop pulling' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
+              title={syncRun === 'pull' ? runTitle : pullTitle}
             >
-              <CloudDownload className={`ico ${busyOp === 'pulling' ? 'pulse' : ''}`} aria-hidden />
+              <CloudDownload className={`ico ${syncRun === 'pull' ? 'pulse' : ''}`} aria-hidden />
+              {syncRun === 'pull' && stopIcon}
               {s?.behind ? (
                 <span className="count" aria-hidden>
                   {s.behind}
@@ -208,13 +221,14 @@ export function RepoView({ path }: { path: string }) {
               ) : null}
             </button>
             <button
-              className={`icon ${s?.ahead ? 'counted next next-ahead' : s?.upstream ? 'idle' : ''}`}
-              disabled={busy || s?.detached}
-              aria-label={busyOp === 'pushing' ? 'Pushing' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
-              title={pushTitle}
-              onClick={push}
+              className={`icon ${s?.ahead ? 'counted next next-ahead' : s?.upstream ? 'idle' : ''}${runClass('push')}`}
+              disabled={(busy && syncRun !== 'push') || (!busy && !!s?.detached)}
+              aria-label={syncRun === 'push' ? 'Stop pushing' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
+              title={syncRun === 'push' ? runTitle : pushTitle}
+              onClick={() => (syncRun === 'push' ? stop() : push())}
             >
-              <CloudUpload className={`ico ${busyOp === 'pushing' ? 'pulse' : ''}`} aria-hidden />
+              <CloudUpload className={`ico ${syncRun === 'push' ? 'pulse' : ''}`} aria-hidden />
+              {syncRun === 'push' && stopIcon}
               {s?.ahead ? (
                 <span className="count" aria-hidden>
                   {s.ahead}
@@ -223,7 +237,7 @@ export function RepoView({ path }: { path: string }) {
             </button>
           </div>
           {/* What the repo is doing (fetch, commit, …) and Stop, next to the buttons that start most of it. */}
-          <BusyChip path={path} />
+          <BusyChip path={path} except={SYNC_OPS} />
         </div>
         <div className="spacer" />
         <div className="head-actions">
