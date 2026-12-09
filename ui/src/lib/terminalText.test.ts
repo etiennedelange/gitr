@@ -22,12 +22,16 @@ describe('hook panel lines', () => {
     useApp.getState().hookOutput(p, '\x1b[31merror\x1b[0m')
     expect(useApp.getState().hookRuns[p].lines).toEqual(['error'])
     useApp.getState().hooksStarted(p, 'commit')
-    useApp.getState().hookFailed(p, { kind: 'hookRejected', message: 'x', detail: 'a \x1b[1mb\x1b[0m', hook: 'pre-commit' } as never, {
-      kind: 'commit',
-      message: 'm',
-      amend: false,
-      andPush: false,
-    } as never)
+    useApp.getState().hookFailed(
+      p,
+      { kind: 'hookRejected', message: 'x', detail: 'a \x1b[1mb\x1b[0m', hook: 'pre-commit' } as never,
+      {
+        kind: 'commit',
+        message: 'm',
+        amend: false,
+        andPush: false,
+      } as never,
+    )
     expect(useApp.getState().hookRuns[p].lines).toEqual(['a b'])
   })
 })

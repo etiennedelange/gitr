@@ -51,11 +51,7 @@ export function notifyError(e: unknown) {
 }
 
 /** Wraps a backend action with error toasts; optional success message. */
-export function useAction<A extends unknown[], R>(
-  fn: (...args: A) => Promise<R>,
-  success?: (r: R) => string,
-  after?: (r: R) => void,
-) {
+export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, success?: (r: R) => string, after?: (r: R) => void) {
   return useMutation({
     mutationFn: (args: A) => fn(...args),
     onSuccess: (r) => {
