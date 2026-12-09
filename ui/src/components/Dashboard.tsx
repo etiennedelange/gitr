@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowDownToLine,
+  Cloud,
+  CloudDownload,
   Code,
   Ellipsis,
   FolderGit2,
   FolderPlus,
   LayoutGrid,
   LayoutList,
-  RefreshCw,
   RotateCw,
   Rows3,
   ScanSearch,
@@ -278,7 +278,7 @@ export function Dashboard() {
             aria-label={`Fetch ${showingAll ? 'all' : 'shown'}`}
             title={showingAll ? 'Fetch all (Ctrl+Shift+F)' : 'Fetch the shown repositories (Ctrl+Shift+F fetches all)'}
           >
-            <RefreshCw className="ico" aria-hidden />
+            <Cloud className="ico" aria-hidden />
           </button>
           <button
             className="icon"
@@ -287,7 +287,7 @@ export function Dashboard() {
             aria-label={`Pull ${showingAll ? 'all' : 'shown'}`}
             title={showingAll ? 'Pull all (Ctrl+Shift+P)' : 'Pull the shown repositories (Ctrl+Shift+P pulls all)'}
           >
-            <ArrowDownToLine className="ico" aria-hidden />
+            <CloudDownload className="ico" aria-hidden />
           </button>
         </div>
         <span className="toolbar-sep" aria-hidden />
@@ -295,7 +295,7 @@ export function Dashboard() {
           className="icon"
           disabled={refreshing}
           onClick={refresh}
-          aria-label={refreshing ? 'Refreshing…' : 'Refresh'}
+          aria-label={refreshing ? 'Refreshing' : 'Refresh'}
           title="Refresh: re-read the status of every repository"
         >
           <RotateCw className={`ico ${refreshing ? 'spin' : ''}`} aria-hidden />
@@ -304,7 +304,7 @@ export function Dashboard() {
           className="icon"
           disabled={rescan.isPending}
           onClick={() => rescan.mutate()}
-          aria-label={rescan.isPending ? 'Scanning…' : 'Rescan'}
+          aria-label={rescan.isPending ? 'Scanning' : 'Rescan'}
           title="Rescan: look in your workspace folders for new or removed repositories"
         >
           <ScanSearch className={`ico ${rescan.isPending ? 'pulse' : ''}`} aria-hidden />
@@ -440,7 +440,7 @@ export function Dashboard() {
               <p>Point Gitr at the folder you keep your clones in. Every repository under it shows up here.</p>
               <button className="primary" disabled={folder.pending} onClick={() => void folder.add()}>
                 <FolderPlus className="ico" aria-hidden />
-                {folder.pending ? 'Adding…' : 'Add a folder…'}
+                {folder.pending ? 'Adding' : 'Add a folder…'}
               </button>
             </div>
           ) : repos.data ? (
@@ -519,7 +519,7 @@ export function Dashboard() {
                         batch.mutate({ op: 'pull', paths: [repo.path], interactive: true })
                       }}
                     >
-                      <ArrowDownToLine className="ico" aria-hidden />
+                      <CloudDownload className="ico" aria-hidden />
                     </button>
                     <button
                       className="icon"
@@ -588,7 +588,7 @@ function bandSummary(rows: Row[]): string {
 function tally(all: (RepoSummary | undefined)[]): string {
   const known = all.filter((s): s is RepoSummary => !!s)
   if (!all.length) return ''
-  if (known.length < all.length) return `${all.length} repositories · reading status…`
+  if (known.length < all.length) return `${all.length} repositories · reading status`
   const n = (f: (s: RepoSummary) => boolean) => known.filter(f).length
   const changes = n((s) => s.staged + s.unstaged + s.conflicted > 0)
   const behind = n((s) => s.behind > 0)

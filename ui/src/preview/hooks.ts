@@ -36,6 +36,12 @@ const OUTPUT = {
       "  14:7  error  'pdf' is assigned a value but never used  no-unused-vars",
       '',
       '✖ 1 problem (1 error, 0 warnings)',
+      '',
+      // Hooks often colour their output (here gitleaks); the panel shows it as plain text.
+      'Finding:     ...ook": "\x1b[1;3mREDACTED\x1b[0m" },',
+      'Secret:      \x1b[1;3mREDACTED\x1b[0m',
+      'RuleID:      slack-webhook-url',
+      'File:        appsettings.json',
     ],
   },
   push: {

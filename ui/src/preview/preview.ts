@@ -363,7 +363,7 @@ function handle(cmd: string, args: unknown): unknown {
     case 'check_update':
       return updateCheck()
     case 'install_update':
-      // The app exits here and the installer restarts it; the preview shows Updating… for a while.
+      // The app exits here and the installer restarts it; the preview shows Updating for a while.
       return new Promise((_, reject) => setTimeout(() => reject(new Error('The preview does not install updates')), 3000))
     case 'open_release_page':
       if (!inApp) window.open(`https://github.com/etiennedelange/gitr/releases/tag/v${a.version as string}`, '_blank')

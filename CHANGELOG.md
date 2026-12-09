@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Checking out a branch takes you back to Changes.** Double-clicking a branch on the Branches tab (or using Checkout, its menu or Create & checkout) now returns to the Changes tab once the switch is done.
+- **Clearer Fetch, Pull and Push buttons.** All three now use a cloud, for the remote: Fetch is a plain cloud (check for news, files untouched), Pull a cloud with an arrow down, Push a cloud with an arrow up. Pull or Push with nothing waiting is dimmed, so the one with work to do stands out, and each tooltip says what it will do here, for example "Pull: bring 2 commits from origin/main into main". The dashboard, cards and Commit & push button use the same icons. The Fetch, Pull and Push group sits on a solid capsule with slightly bolder icons, right after the branch and its upstream instead of at the far right, so it's a short move from the file list and commit box. The separate ↑/↓ badges went: the counts are on the buttons.
+- **Fetch, Pull and Push show their own progress.** The running one pulses in its colour (blue for Fetch and Pull, green for Push) and the other two dim; point at it and it becomes Stop, click to stop. Other work (checking out, staging, committing, …) shows as a soft pill right after the sync buttons, with a crisper spinner and a round Stop button. Progress labels everywhere drop the trailing dots ("Fetching", "Committing", "Loading history", "Updating to Gitr 0.3.0", "Signing in"): the spinner or disabled button already shows it's running. Dots stay only where a button opens a dialog ("Add a folder…").
+- **Hook output reads as part of the message.** When a hook rejects a commit or push, its output sits in a framed box inside the red panel, under a ✕ and the message.
+
+### Fixed
+- **Sync buttons looked clickable while busy.** Fetch, Pull and Push now dim while the repository is busy, as they can't be used then.
+- **Pull and Push counts were grey.** The number of waiting commits beside the Pull or Push button now shows in the button's blue or green.
+- **Coloured hook output showed escape codes.** Output from hooks that colour their text (gitleaks, linters) showed boxes and codes such as `[1;3m` in the hook panel. It now shows as plain text.
+
 ### Security
 - **Tauri 2.13.** Updated Tauri to 2.13 (and its dialog and window-state plugins), which moves its Linux GTK bindings from glib 0.18 to 0.22 and clears GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429, unsound `VariantStrIter` iterators in glib). The Windows app never used that code.
 

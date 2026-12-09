@@ -80,7 +80,7 @@ pub fn run() {
                     api.prevent_close();
                     let window = window.clone();
                     let title = window.title().unwrap_or_else(|_| "Gitr".into());
-                    let _ = window.set_title("Gitr - finishing before closing…");
+                    let _ = window.set_title("Gitr - finishing before closing");
                     tauri::async_runtime::spawn(async move {
                         ops.writes_finished(ops::WRITES_LIMIT).await;
                         let _ = window.set_title(&title);

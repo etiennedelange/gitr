@@ -17,12 +17,12 @@ export function SignInBanner({ running }: { running: boolean }) {
     <div className="banner signin" role="alert">
       <KeyRound className="ico" aria-hidden />
       <span className="signin-text">
-        {signingIn ? 'Signing in…' : n === 1 ? '1 repository needs you to sign in' : `${n} repositories need you to sign in`}
+        {signingIn ? 'Signing in' : n === 1 ? '1 repository needs you to sign in' : `${n} repositories need you to sign in`}
         <span className="muted">Sign in once; the others on the same server follow.</span>
       </span>
       <span className="actions">
         <button className="small primary" disabled={signingIn} onClick={() => void signIn()}>
-          {signingIn ? 'Signing in…' : 'Sign in'}
+          {signingIn ? 'Signing in' : 'Sign in'}
         </button>
         <button
           className="icon"

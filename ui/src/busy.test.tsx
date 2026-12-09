@@ -115,7 +115,7 @@ describe('busy repositories', () => {
     setBusy('committing')
     expect(within(row).queryByRole('status')).toBeNull()
     await sleep(BUSY_DISPLAY_DELAY + 50)
-    expect(within(row).getByRole('status')).toHaveTextContent('Committing…')
+    expect(within(row).getByRole('status')).toHaveTextContent('Committing')
     // A quick operation stays on screen for the minimum time instead of flashing off.
     setBusy(null)
     expect(within(row).getByRole('status')).toBeInTheDocument()
@@ -129,7 +129,7 @@ describe('busy repositories', () => {
     expect(within(item).queryByRole('status')).toBeNull()
     setBusy('pulling')
     await sleep(BUSY_DISPLAY_DELAY + 50)
-    expect(within(item).getByRole('status')).toHaveAttribute('title', 'Pulling…')
+    expect(within(item).getByRole('status')).toHaveAttribute('title', 'Pulling')
   })
 
   it('repo view disables every write while busy and shows the operation', async () => {
@@ -152,7 +152,7 @@ describe('busy repositories', () => {
     setBusy('committing')
     await sleep(BUSY_DISPLAY_DELAY + 50)
     expect(screen.getByRole('status')).toHaveTextContent('Committing')
-    expect(button('Committing…')).toBeDisabled()
+    expect(button('Committing')).toBeDisabled()
     writes().forEach((b) => expect(b).toBeDisabled())
 
     // Keyboard and double-click don't sneak a write in.
@@ -206,6 +206,23 @@ describe('busy repositories', () => {
 
     await act(async () => fireEvent.click(button('Stop committing')))
     expect(api.cancelOperation).toHaveBeenCalledWith(PATH)
+  })
+
+  it('a running fetch shows on the Fetch button, which stops it; no busy pill', async () => {
+    wrap(<RepoView path={PATH} />)
+    await screen.findByText('a.ts', { selector: '.fname' })
+    setBusy('fetching')
+    await sleep(BUSY_DISPLAY_DELAY + 50)
+    const fetchButton = button('Stop fetching')
+    expect(fetchButton).toBeEnabled()
+    expect(fetchButton).toHaveClass('running')
+    expect(button(/Pull/)).toBeDisabled()
+    expect(button(/^Push/)).toBeDisabled()
+    expect(screen.queryByRole('status')).toBeNull()
+    await act(async () => fireEvent.click(fetchButton))
+    expect(ask).not.toHaveBeenCalled()
+    expect(api.cancelOperation).toHaveBeenCalledWith(PATH)
+    expect(api.runBatch).not.toHaveBeenCalled()
   })
 
   it('dashboard Stop stops a fetch without asking and without selecting the row', async () => {

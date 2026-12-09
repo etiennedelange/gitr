@@ -208,11 +208,11 @@ function UpdatesSection() {
           {!store && (
             <div className="set-control">
               <button disabled={check.isPending || install.isPending || !version.data} onClick={() => check.mutate()}>
-                {check.isPending ? 'Checking…' : 'Check for updates'}
+                {check.isPending ? 'Checking' : 'Check for updates'}
               </button>
               {available && (
                 <button className="primary" disabled={install.isPending} onClick={() => install.mutate()}>
-                  {install.isPending ? 'Updating…' : 'Restart and update'}
+                  {install.isPending ? 'Updating' : 'Restart and update'}
                 </button>
               )}
             </div>
@@ -225,7 +225,7 @@ function UpdatesSection() {
 
 export function Settings() {
   const config = useConfig()
-  if (!config.data) return <div className="empty loading">Loading…</div>
+  if (!config.data) return <div className="empty loading">Loading</div>
   // A folder added from the sidebar or dashboard changes the groups; start the form again from
   // the kept draft, which carries that folder too.
   return <SettingsForm key={config.data.groups.map((g) => `${g.id}:${g.roots.join('|')}`).join(',')} saved={config.data} />
@@ -386,7 +386,7 @@ function SettingsForm({ saved }: { saved: Config }) {
           Revert
         </button>
         <button className="primary" disabled={!dirty || saving || unnamed} onClick={() => void save(draft)}>
-          {saving || rescan.isPending ? 'Saving…' : 'Save'}
+          {saving || rescan.isPending ? 'Saving' : 'Save'}
         </button>
         <button className="icon" title="Close (Esc)" aria-label="Close settings" onClick={closeSettings}>
           <X className="ico" aria-hidden />
@@ -608,7 +608,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                     models.isError ? (
                       <span className="error-text">{errorMessage(models.error)}</span>
                     ) : models.isLoading ? (
-                      'Loading models…'
+                      'Loading models'
                     ) : (
                       'Default lets Copilot choose.'
                     )

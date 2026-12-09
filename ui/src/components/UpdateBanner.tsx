@@ -33,7 +33,7 @@ export function UpdateBanner() {
     <div className="banner update" role="status">
       <CircleArrowDown className="ico" aria-hidden />
       <span className="update-text">
-        {updating ? `Updating to Gitr ${update.version}…` : `Gitr ${update.version} is available.`}
+        {updating ? `Updating to Gitr ${update.version}` : `Gitr ${update.version} is available.`}
         {updating && <span className="muted">Gitr restarts when the update is installed.</span>}
       </span>
       <span className="actions">
@@ -41,7 +41,7 @@ export function UpdateBanner() {
           What's new
         </button>
         <button className="small primary" disabled={updating} onClick={() => install.mutate()}>
-          {updating ? 'Updating…' : 'Restart and update'}
+          {updating ? 'Updating' : 'Restart and update'}
         </button>
         <button
           className="icon"

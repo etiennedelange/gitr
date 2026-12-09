@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SquareTerminal, X } from 'lucide-react'
+import { CircleX, SquareTerminal, X } from 'lucide-react'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { api } from '../api'
 import { notifyError, useBusy } from '../hooks'
@@ -26,7 +26,7 @@ export function HookPanel({ path }: { path: string }) {
   if (!run) return null
   const failed = run.failed
   const noun = run.op === 'commit' ? 'commit' : 'push'
-  const title = failed ? failed.error.message : `Running ${noun} hooks…`
+  const title = failed ? failed.error.message : `Running ${noun} hooks`
 
   const withoutHooks = async () => {
     if (!failed) return
@@ -51,6 +51,7 @@ export function HookPanel({ path }: { path: string }) {
     <section className={`hook-panel ${failed ? 'failed' : 'running'}`} aria-label="Hook output">
       <header>
         <span className="hook-title" role={failed ? 'alert' : 'status'}>
+          {failed && <CircleX className="ico" aria-hidden />}
           {title}
         </span>
         {failed && (

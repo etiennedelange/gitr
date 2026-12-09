@@ -10,7 +10,16 @@ import { copyText, showMenu } from '../nativeMenu'
 import { plainInput } from '../lib/inputProps'
 import { ago, branchNameProblem } from '../lib/git'
 
-export function Branches({ path, remote }: { path: string; remote: RemoteInfo | null }) {
+export function Branches({
+  path,
+  remote,
+  onSwitched,
+}: {
+  path: string
+  remote: RemoteInfo | null
+  // Called after a checkout (double-click, Checkout, menu, Create & checkout) succeeds.
+  onSwitched?: () => void
+}) {
   const branches = useQuery({ queryKey: ['branches', path], queryFn: () => api.branches(path) })
   const [filter, setFilter] = useState('')
   const [newName, setNewName] = useState('')
@@ -30,10 +39,12 @@ export function Branches({ path, remote }: { path: string; remote: RemoteInfo | 
       return local ? api.checkout(path, local.name, false) : api.checkout(path, b.name, b.remote)
     },
     () => 'Checked out',
+    () => onSwitched?.(),
   )
   const create = useAction(
     (name: string) => api.createBranch(path, name, null, true),
     () => 'Branch created',
+    () => onSwitched?.(),
   )
 
   const nameProblem = branchNameProblem(newName.trim()) ?? (nameMissing ? 'Type a name for the new branch.' : null)

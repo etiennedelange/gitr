@@ -155,7 +155,7 @@ describe('Settings updates', () => {
     expect(await within(updates).findByText('Gitr 0.3.0 is available.')).toHaveAttribute('role', 'status')
     await act(async () => fireEvent.click(within(updates).getByRole('button', { name: 'Restart and update' })))
     expect(api.installUpdate).toHaveBeenCalledTimes(1)
-    expect(await within(updates).findByRole('button', { name: 'Updating…' })).toBeDisabled()
+    expect(await within(updates).findByRole('button', { name: 'Updating' })).toBeDisabled()
   })
 
   it('shows a failed check in place', async () => {

@@ -64,7 +64,7 @@ describe('hook panel', () => {
       useApp.getState().hookOutput(PATH, 'eslint: checking 12 files')
       useApp.getState().hookOutput(PATH, 'src/a.ts: 1 problem')
     })
-    expect(screen.getByRole('status')).toHaveTextContent('Running commit hooks…')
+    expect(screen.getByRole('status')).toHaveTextContent('Running commit hooks')
     expect(screen.getByText(/eslint: checking 12 files\s+src\/a.ts: 1 problem/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Commit without hooks' })).toBeNull()
   })

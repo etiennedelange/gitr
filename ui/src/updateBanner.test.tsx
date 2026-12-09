@@ -75,14 +75,14 @@ describe('UpdateBanner', () => {
     expect(useApp.getState().toasts).toEqual([])
   })
 
-  it('Restart and update installs, showing Updating… meanwhile', async () => {
+  it('Restart and update installs, showing Updating meanwhile', async () => {
     vi.mocked(api.installUpdate).mockReturnValue(new Promise(() => {}))
     renderBanner()
     await startup()
     await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'Restart and update' })))
     expect(api.installUpdate).toHaveBeenCalledTimes(1)
-    expect(await screen.findByRole('button', { name: 'Updating…' })).toBeDisabled()
-    expect(screen.getByRole('status')).toHaveTextContent('Updating to Gitr 0.3.0…')
+    expect(await screen.findByRole('button', { name: 'Updating' })).toBeDisabled()
+    expect(screen.getByRole('status')).toHaveTextContent('Updating to Gitr 0.3.0')
     expect(screen.getByRole('button', { name: 'Dismiss update' })).toBeDisabled()
   })
 

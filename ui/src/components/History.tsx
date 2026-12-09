@@ -181,7 +181,7 @@ export function History({ path, remote }: { path: string; remote: RemoteInfo | n
           )}
         </div>
         {log.isError && <div className="banner error selectable">Could not read history: {errorMessage(log.error)}</div>}
-        {log.isPending && <div className="empty loading">Loading history…</div>}
+        {log.isPending && <div className="empty loading">Loading history</div>}
         {unborn && (
           <div className="empty history-empty">
             <HistoryIcon className="ico" aria-hidden />
@@ -220,7 +220,7 @@ export function History({ path, remote }: { path: string; remote: RemoteInfo | n
                 )
               })}
             </div>
-            {log.isFetchingNextPage && <div className="empty small">Loading more…</div>}
+            {log.isFetchingNextPage && <div className="empty small">Loading more</div>}
           </div>
         )}
       </section>
@@ -466,7 +466,7 @@ function CommitPane({
           )}
           <FileViewToggle />
         </div>
-        {details.isPending && <div className="empty small loading">Loading…</div>}
+        {details.isPending && <div className="empty small loading">Loading</div>}
         {details.data && !files.length && <div className="empty small">No file changes</div>}
         {files.length > 0 && (
           <ul

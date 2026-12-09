@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { ArrowUpFromLine, Sparkles, Square, Undo2 } from 'lucide-react'
+import { CloudUpload, Sparkles, Square, Undo2 } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { api, errorMessage } from '../api'
@@ -233,7 +233,7 @@ export function CommitBox({ path, stagedCount, branch }: Props) {
       <div className="commit-actions send">
         <button className="primary commit-main" disabled={!canCommit} onClick={() => commit(false)} title="Ctrl+Enter">
           {busyOp === 'committing'
-            ? 'Committing…'
+            ? 'Committing'
             : amend
               ? `Amend last commit${branch ? ` on ${branch}` : ''}`
               : `Commit${stagedCount ? ` ${stagedCount} file${stagedCount === 1 ? '' : 's'}` : ''}${branch ? ` to ${branch}` : ''}`}
@@ -245,7 +245,7 @@ export function CommitBox({ path, stagedCount, branch }: Props) {
           aria-label="Commit and push"
           title="Commit, then push (Ctrl+Shift+Enter)"
         >
-          <ArrowUpFromLine className="ico" aria-hidden />
+          <CloudUpload className="ico" aria-hidden />
           Push
         </button>
       </div>

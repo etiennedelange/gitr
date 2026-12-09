@@ -2188,6 +2188,10 @@ button.link.card-name {
 .repo-head .title {
   flex: 1 1 320px;
 }
+/* The title takes the free space, so the upstream name isn't cut short for an empty gap. */
+.repo-head > .spacer {
+  flex: 0;
+}
 /* Pin beside the repo name: an outline that appears on hover or focus while unpinned, filled once pinned. */
 .repo-head .pin-toggle {
   width: var(--ctl-sm);
@@ -2224,7 +2228,7 @@ button.link.card-name {
   white-space: nowrap;
 }
 .branch-line {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   gap: var(--s3);
@@ -2268,8 +2272,9 @@ button.branch-name .ico {
   font-size: var(--fs-sm);
   color: var(--ink-3);
 }
-.repo-head .badge {
-  font-size: var(--fs-sm);
+/* The sync capsule follows the upstream; it never shrinks, the upstream gives way. */
+.repo-head .title .icon-group {
+  flex: none;
 }
 .head-actions {
   display: flex;
@@ -2284,17 +2289,24 @@ button.branch-name .ico {
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: calc(var(--r) + 3px);
-  background: color-mix(in oklab, var(--raised), transparent 40%);
+  background: var(--raised);
 }
 .icon-group button.icon {
   width: calc(var(--ctl) - 2px);
   height: calc(var(--ctl) - 6px);
   border-radius: var(--r);
 }
+/* Full ink, but Pull and Push keep their state's colour (blue, green) when something waits. */
+.icon-group button.icon:not(.next) {
+  color: var(--ink);
+}
+.icon-group button.icon .ico {
+  stroke-width: 2;
+}
 .icon-group button.icon.counted {
   width: auto;
-  gap: var(--s1);
-  padding: 0 var(--s3) 0 var(--s2);
+  gap: var(--s2);
+  padding: 0 var(--s4);
 }
 button.icon.next.next-behind {
   background: color-mix(in oklab, var(--blue-ink) 10%, transparent);
@@ -2308,17 +2320,74 @@ button.icon.next.next-behind:hover:not(:disabled) {
 button.icon.next.next-ahead:hover:not(:disabled) {
   background: color-mix(in oklab, var(--green-ink) 16%, transparent);
 }
+/* While the repo is busy (or Pull waits on a merge) the buttons read as unavailable. */
+.icon-group button.icon:disabled .ico,
+.icon-group button.icon:disabled .count {
+  opacity: 0.4;
+}
+/* The running fetch, pull or push: its icon pulses in its colour; pointed at, it becomes Stop. */
+.icon-group button.icon.running-fetch {
+  color: var(--accent-text);
+}
+.icon-group button.icon.running-pull {
+  color: var(--blue-ink);
+}
+.icon-group button.icon.running-push {
+  color: var(--green-ink);
+}
+.icon-group button.icon.running {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+.icon-group button.icon .stop-ico {
+  display: none;
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+}
+.icon-group button.icon.running:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--red-ink) 14%, transparent);
+  color: var(--red-ink);
+}
+.icon-group button.icon.running:is(:hover, :focus-visible) .ico {
+  color: inherit;
+}
+.icon-group button.icon.running:is(:hover, :focus-visible) .stop-ico {
+  display: block;
+}
+.icon-group button.icon.running:is(:hover, :focus-visible) .ico:not(.stop-ico) {
+  display: none;
+}
+/* Pull or Push with nothing waiting recedes, so the one that matters stands out. */
+.icon-group button.icon.idle:not(:disabled):not(:hover):not(:focus-visible) .ico {
+  opacity: 0.6;
+}
 button.icon .count {
+  /* In the button's ink: blue for Pull, green for Push (the plain .count is grey). */
+  margin-left: 0;
+  color: inherit;
+  font-weight: 600;
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
 }
 .repo-head .busy-chip {
+  flex: none;
   height: var(--ctl-sm);
-  margin-right: var(--s2);
   padding: 0 var(--s1) 0 var(--s4);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--panel);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  color: var(--ink);
+  font-weight: 500;
+  animation: appear var(--t) var(--ease);
+}
+.repo-head .busy-chip button.icon.stop {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+.repo-head .busy-chip button.icon.stop:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--red-ink) 14%, transparent);
+  color: var(--red-ink);
 }
 
 /* Tabs: text with an accent underline on the open one. */
@@ -3971,12 +4040,10 @@ button.set-add {
 }
 .spinner {
   flex: none;
-  box-sizing: border-box;
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid color-mix(in oklab, var(--accent) 25%, transparent);
-  border-top-color: var(--accent);
-  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  stroke-width: 2.25;
   animation: spin 0.8s linear infinite;
 }
 /* The stop key is a 10px square; its hit area is 24px, the smallest a pointer target should be. */
@@ -3986,8 +4053,8 @@ button.set-add {
   margin-left: 0;
 }
 button.stop .ico {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   fill: currentColor;
 }
 button.icon.stop {
@@ -4025,9 +4092,15 @@ button.icon.stop:hover:not(:disabled) {
   padding: var(--s2) var(--s5) var(--s2) var(--s6);
 }
 .hook-panel .hook-title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--s3);
   min-width: 0;
   font-weight: 600;
+}
+.hook-panel .hook-title .ico {
+  color: inherit;
 }
 .hook-panel.running .hook-title {
   color: var(--ink-2);
@@ -4047,14 +4120,19 @@ button.icon.stop:hover:not(:disabled) {
 }
 .hook-output {
   max-height: 220px;
-  margin: 0;
-  padding: var(--s4) var(--s6);
+  /* Inset in the panel, so the output reads as part of the message above it. */
+  margin: 0 var(--s5) var(--s4) var(--s6);
+  padding: var(--s3) var(--s4);
   overflow: auto;
-  border-top: 1px solid var(--line-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
   background: var(--field);
-  font: var(--fs-mono) / 1.5 var(--font-mono);
+  font: var(--fs-sm) / 1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.hook-panel.failed .hook-output {
+  border-color: color-mix(in oklab, var(--red-ink) 22%, transparent);
 }
 
 /* ---------------------------------------------------------------- dialogs */
