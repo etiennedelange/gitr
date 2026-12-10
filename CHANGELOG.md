@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-09
+
 ### Changed
 - **Checking out a branch takes you back to Changes.** Double-clicking a branch on the Branches tab (or using Checkout, its menu or Create & checkout) now returns to the Changes tab once the switch is done.
 - **Clearer Fetch, Pull and Push buttons.** All three now use a cloud, for the remote: Fetch is a plain cloud (check for news, files untouched), Pull a cloud with an arrow down, Push a cloud with an arrow up. Pull or Push with nothing waiting is dimmed, so the one with work to do stands out, and each tooltip says what it will do here, for example "Pull: bring 2 commits from origin/main into main". The dashboard, cards and Commit & push button use the same icons. The Fetch, Pull and Push group sits on a solid capsule with slightly bolder icons, right after the branch and its upstream instead of at the far right, so it's a short move from the file list and commit box. The separate ↑/↓ badges went: the counts are on the buttons.
@@ -17,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Coloured hook output showed escape codes.** Output from hooks that colour their text (gitleaks, linters) showed boxes and codes such as `[1;3m` in the hook panel. It now shows as plain text.
 
 ### Security
+- **serde.** Updated `serde` to 1.0.230; the earlier version was withdrawn upstream.
 - **Tauri 2.13.** Updated Tauri to 2.13 (and its dialog and window-state plugins), which moves its Linux GTK bindings from glib 0.18 to 0.22 and clears GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429, unsound `VariantStrIter` iterators in glib). The Windows app never used that code.
 
 ## [0.2.12] - 2026-12-08
