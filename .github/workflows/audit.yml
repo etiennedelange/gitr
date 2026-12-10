@@ -19,7 +19,8 @@ on:
       - .cargo/audit.toml
       - .github/workflows/audit.yml
   schedule:
-    - cron: '0 6 * * 1'
+    # Daily, so an advisory or a yanked crate shows up days before a release rather than during one.
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions: {}

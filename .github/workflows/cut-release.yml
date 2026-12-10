@@ -54,6 +54,17 @@ jobs:
         with:
           toolchain: stable
 
+      # ship.mjs checks the audit before opening the PR and updates yanked crates itself; after an
+      # update it regenerates THIRD_PARTY_NOTICES.txt, which reads `pnpm licenses`.
+      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+        with:
+          tool: cargo-audit
+      # Same version as devEngines.packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.8.1
+      - run: pnpm install --frozen-lockfile
+
       # `release.mjs version` updates Cargo.lock with `cargo update --workspace --offline`, which
       # needs the crates.io index cached. This is a no-op on the lockfile that fetches it.
       - name: Fetch the crates.io index

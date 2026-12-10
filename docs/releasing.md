@@ -6,7 +6,7 @@
 
 1. Branch from `main`: `feature/<topic>` or `fix/<topic>` (`design/…`, `chore/…` are fine too).
 2. Commit as often as you like; the branch's commits are squashed away.
-3. Open a PR. CI (`.github/workflows/ci.yml`) runs the UI checks and the Rust tests on Windows, Linux and macOS. A PR that only changes Markdown files (or is a release PR) skips them: `release.mjs skip-ci` decides, and the jobs still report success so the PR can merge. Go through the template's self-review checklist and look at the diff on GitHub.
+3. Open a PR. CI (`.github/workflows/ci.yml`) runs the UI checks and the Rust tests on Windows, Linux and macOS (macOS is informational: not a required check, as GitHub's macOS runners are often short). A PR that only changes Markdown files (or is a release PR) skips them: `release.mjs skip-ci` decides, and the jobs still report success so the PR can merge. Go through the template's self-review checklist and look at the diff on GitHub.
 4. **Squash and merge.** The PR title becomes the commit subject on `main` and the line in the release notes, so write it as one: "Add folder from the main window", not "wip". Label it `feature`, `bug` or `skip-changelog` to sort it in the notes (`.github/release.yml`).
 
 The head branch is deleted after merging. Run `git fetch --prune` and delete your local copy with `git branch -D <branch>`. Use `-D` because a squash merge doesn't look merged to git.
@@ -23,10 +23,10 @@ pnpm release 1.2.0      # or exactly this version
 
 The next version counts from the newest tag on GitHub, not from `Cargo.toml`, so a version that was tagged and then reverted is never offered again. After a pre-release tag (`v1.2.0-beta.1`), `patch` or `minor` gives the final `1.2.0`. The examples below use 1.2.0.
 
-It checks first: no uncommitted changes to tracked files, `gh` signed in, `v1.2.0` not tagged yet and not older than the newest tag, and entries under the CHANGELOG's `[Unreleased]`. After you confirm, it does what you'd otherwise do by hand:
+It checks first: no uncommitted changes to tracked files, `gh` signed in, `v1.2.0` not tagged yet and not older than the newest tag, entries under the CHANGELOG's `[Unreleased]`, and, when `cargo-audit` is installed, that the dependency audit has nothing CI would fail on except yanked crates (an advisory stops it here, before there is a PR). After you confirm, it does what you'd otherwise do by hand:
 
-1. On a `release/1.2.0` branch from `origin/main`, `pnpm release:version 1.2.0` sets the version, updates `Cargo.lock`, and turns the `[Unreleased]` entries into a dated `## [1.2.0]` section. It commits that as "Release 1.2.0" (signed, if your git signs commits) and pushes it.
-2. It opens the PR "Release 1.2.0" with the `skip-changelog` label and turns on squash auto-merge, so the PR merges itself once CI is green. CI recognises a version-only change (only the version in `Cargo.toml` and the workspace crates in `Cargo.lock`, plus the CHANGELOG) and skips its build and test steps, which already passed when the code merged; the required checks still report success. Any other change on the release branch gets the full run.
+1. On a `release/1.2.0` branch from `origin/main`, `pnpm release:version 1.2.0` sets the version, updates `Cargo.lock`, and turns the `[Unreleased]` entries into a dated `## [1.2.0]` section. It commits that as "Release 1.2.0" (signed, if your git signs commits). A crate yanked upstream since the last release would fail CI's audit, so it `cargo update`s each one to its newest semver-compatible version (the release PR then gets CI's full run, not the version-only one), regenerates `THIRD_PARTY_NOTICES.txt` and commits that too. Then it pushes.
+2. It opens the PR "Release 1.2.0" with the `skip-changelog` label and turns on squash auto-merge, so the PR merges itself once the required checks are green; only those can stop the release, so an optional job (macOS) that fails or never gets a runner doesn't. CI recognises a version-only change (only the version in `Cargo.toml` and the workspace crates in `Cargo.lock`, plus the CHANGELOG) and skips its build and test steps, which already passed when the code merged; the required checks still report success. Any other change on the release branch gets the full run.
 3. It waits for the merge (checking every 10 seconds), tags the merge commit `v1.2.0`, pushes the tag, and switches you back to an up-to-date `main`.
 4. It follows the Release workflow below and prints the release page.
 
@@ -117,7 +117,7 @@ The release job fails early when the secret is missing. `release-cache.yml` has 
 
 - squash merge only, with the PR title and body as the commit message; merge commits and rebase merging off;
 - head branches deleted after merging; auto-merge and "Update branch" allowed;
-- ruleset **main**: changes only through a PR, squash only, linear history, no force-push or deletion, open review threads must be resolved, and CI's `ui` and `rust (…)` jobs must pass. A solo PR needs no approving review;
+- ruleset **main**: changes only through a PR, squash only, linear history, no force-push or deletion, open review threads must be resolved, and CI's `ui`, `rust (ubuntu-latest)` and `rust (windows-latest)` jobs must pass (`rust (macos-latest)` runs but isn't required). A solo PR needs no approving review;
 - ruleset **release tags**: `v*` tags can be created but not moved or deleted.
 
 Rulesets on a private repository need GitHub Pro; on Free the script applies the merge settings and skips the rulesets (and GitHub leaves auto-merge off). Without them nothing stops a direct push to `main` or a moved tag, so the release job's checks (tag on `main`, version match) are the safety net. The required checks are CI's job names, so rename them there and in the script together.

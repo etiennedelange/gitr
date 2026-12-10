@@ -59,6 +59,34 @@ export function compareVersions(a, b) {
 
 const BUMPS = ['patch', 'minor', 'major'];
 
+/**
+ * Sorts a `cargo audit --json` report: yanked crates the release fixes itself (a lockfile update to a
+ * newer patch), and everything else that would fail CI's `cargo audit --deny warnings` (advisories,
+ * unmaintained or unsound crates), which needs a person. Ignores in .cargo/audit.toml are already applied.
+ */
+export function auditPlan(report) {
+  const pkg = (e) => `${e.package.name}@${e.package.version}`;
+  const yanked = (report.warnings?.yanked ?? []).map(pkg);
+  const blocking = [
+    ...(report.vulnerabilities?.list ?? []).map((v) => `${pkg(v)}: ${v.advisory.id} ${v.advisory.title}`),
+    ...Object.entries(report.warnings ?? {})
+      .filter(([kind]) => kind !== 'yanked')
+      .flatMap(([kind, list]) => list.map((w) => `${pkg(w)}: ${kind}${w.advisory ? ` (${w.advisory.id})` : ''}`)),
+  ];
+  return { yanked, blocking };
+}
+
+/** Runs cargo audit; null when cargo-audit isn't installed (then CI's audit is the only check). */
+function cargoAudit() {
+  const r = spawnSync('cargo', ['audit', '--json', '--quiet'], { cwd: root, encoding: 'utf8' });
+  if (r.error || /no such (sub)?command/i.test(r.stderr ?? '')) return null;
+  try {
+    return auditPlan(JSON.parse(r.stdout));
+  } catch {
+    fail(`cargo audit failed:\n${r.stderr}`);
+  }
+}
+
 /** The version after the newest `v*` tag in `tags` (or after `current` when there are none), like `npm version <bump>`:
  *  a pre-release is finished by the bump that reaches it (1.2.0-beta.1 → patch or minor → 1.2.0). */
 export function nextVersion(tags, current, bump = 'patch') {
@@ -142,6 +170,11 @@ async function main(argv) {
     if (problem) fail(problem);
     const changelog = git('show', 'origin/main:CHANGELOG.md');
     if (!hasNotes(changelog, version)) fail('CHANGELOG.md has no entries under [Unreleased]; the release notes would be empty.');
+    // CI's audit fails the release PR on any advisory; find out now, before there is a PR.
+    const audit = cargoAudit();
+    if (!audit) console.log('cargo-audit is not installed; skipping the dependency check (CI still runs it).');
+    else if (audit.blocking.length)
+      fail(`the dependency audit would fail the release PR. Fix these on main first:\n  ${audit.blocking.join('\n  ')}`);
   }
   console.log(`Version ${version} (now ${readVersion()} on this checkout); tag ${tag}; branch ${branch}.`);
 
@@ -168,6 +201,17 @@ async function main(argv) {
       git('add', 'Cargo.toml', 'Cargo.lock', 'CHANGELOG.md');
       // Signs as configured (commit.gpgsign).
       if (!show('git', ['commit', '--quiet', '-m', `Release ${version}`])) fail('git commit failed (see above). Fix it and run this again.');
+      // A crate yanked upstream since the last release fails CI's audit; take its newest semver-compatible
+      // version instead. That changes Cargo.lock, so the release PR gets CI's full build and test run.
+      const yanked = cargoAudit()?.yanked ?? [];
+      if (yanked.length) {
+        step(`Updating yanked crates: ${yanked.join(', ')}`);
+        if (!show('cargo', ['update', '--quiet', ...yanked.flatMap((p) => ['-p', p])])) fail('cargo update failed (see above).');
+        if (cargoAudit()?.yanked.length) fail('some crates are still yanked after cargo update; update them on main by hand.');
+        if (!show('pnpm', ['notices'])) fail('pnpm notices failed (see above).');
+        git('add', 'Cargo.lock', 'THIRD_PARTY_NOTICES.txt');
+        if (!show('git', ['commit', '--quiet', '-m', `Update yanked crates: ${yanked.join(', ')}`])) fail('git commit failed (see above).');
+      }
       git('push', '--quiet', '-u', 'origin', branch);
     }
 
@@ -189,8 +233,10 @@ async function main(argv) {
     for (;;) {
       pr = findPr(branch) ?? fail(`the PR for ${branch} was closed without merging.`);
       if (pr.state === 'MERGED') break;
-      // gh exits non-zero while checks are pending or failed, so read its output either way.
-      const checks = spawnSync('gh', ['pr', 'checks', '-R', REPO, String(pr.number), '--json', 'name,bucket'], { cwd: root, encoding: 'utf8' });
+      // gh exits non-zero while checks are pending or failed, so read its output either way. Only the
+      // required checks gate the merge, so only they stop the release: an optional job (macOS) that fails
+      // or never gets a runner doesn't.
+      const checks = spawnSync('gh', ['pr', 'checks', '-R', REPO, String(pr.number), '--required', '--json', 'name,bucket'], { cwd: root, encoding: 'utf8' });
       const failed = JSON.parse(checks.stdout.trim() || '[]').filter((c) => c.bucket === 'fail' || c.bucket === 'cancel');
       if (failed.length) fail(`CI failed (${failed.map((c) => c.name).join(', ')}): ${pr.url}\nFix it on ${branch}, then run this again.`);
       if (Date.now() > deadline) fail(`not merged after an hour: ${pr.url}`);
