@@ -2384,8 +2384,12 @@ button.branch-name .ico {
   background: var(--line-strong);
 }
 .sync-slot.target {
+  position: relative;
+  z-index: 31; /* over the lifted capsule, which is usually right on top of it */
   width: 3px;
+  height: calc(var(--ctl) + var(--s2));
   background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
 }
 @media (prefers-reduced-motion: reduce) {
   .sync-group.lifted {
