@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-10
+
 ### Added
 - **Move the Fetch, Pull and Push buttons.** Press and hold the sync buttons for a moment and they lift; drag them before the repository's name, beside the branch (where they start), or at the right next to the Open menus, and let go. A blue line shows where they'll land and Esc cancels; a quick click still fetches, pulls or pushes as before. From the keyboard, Alt+Left and Alt+Right move them while one of them has focus. The spot is remembered on this computer.
 
