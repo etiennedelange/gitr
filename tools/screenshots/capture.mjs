@@ -67,6 +67,14 @@ const SCENES = {
   // `section` is not a preview parameter: it scrolls Settings to that section before the shot.
   'settings-experiments': { scenario: 'default', view: 'settings', section: 'experiments' },
   'settings-appearance': { scenario: 'default', view: 'settings', section: 'appearance' },
+  // `hover` is not a preview parameter: it points at that element, so its tooltip shows in the shot.
+  tooltip: {
+    scenario: 'default',
+    view: 'repo',
+    repo: 'billing-service',
+    file: 'InvoiceExporter.cs',
+    hover: '[title="Find in diff (Ctrl+F)"]',
+  },
   'first-run': { scenario: 'empty' },
   // `wait` is not a preview parameter: the update check runs 5 s after startup.
   update: { scenario: 'default', update: 'available', wait: 5800 },
@@ -81,7 +89,7 @@ const LOOK = {
   dark: { glows: ['#3d4a3c', '#3a4380'], base: '#101210' },
 }
 
-async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, ...params }, out) {
+async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, hover, ...params }, out) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 })
   if (diff) await ctx.addInitScript((mode) => localStorage.setItem('diffMode', mode), diff)
   if (extent) await ctx.addInitScript((e) => localStorage.setItem('diffExtent', e), extent)
@@ -102,7 +110,12 @@ async function captureRaw(browser, url, theme, { diff, extent, layout, section, 
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
   }
-  await page.mouse.move(W - 5, H - 5)
+  if (hover) {
+    await page.hover(hover)
+    await page.waitForTimeout(800)
+  } else {
+    await page.mouse.move(W - 5, H - 5)
+  }
   await page.screenshot({ path: out })
   await ctx.close()
 }

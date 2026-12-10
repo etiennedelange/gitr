@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Move the Fetch, Pull and Push buttons.** Drag the grip at the left of the sync buttons to put them before the repository's name, beside the branch (where they start), or at the right next to the Open menus; a blue line shows where they'll land and Esc cancels. With the grip focused, the left and right arrow keys move them too. The spot is remembered on this computer.
+
+### Changed
+- **Tooltips in Gitr's style.** Tooltips are now Gitr's own instead of the system's: a small card in the app's colours and font, light or dark with the theme, with a keyboard shortcut shown as keys ("Find in diff `Ctrl` `F`"). They also appear when you reach a button with the keyboard, and the next one shows at once as you move along a toolbar.
+
 ## [0.2.13] - 2026-12-09
 
 ### Changed

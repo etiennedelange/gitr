@@ -19,6 +19,7 @@ import { History } from './History'
 import { BusyChip, opLabel } from './Busy'
 import { HookPanel } from './HookPanel'
 import { DropMenu, type DropMenuItem } from './DropMenu'
+import { useSyncDrag } from './SyncSpot'
 
 // Shown on the sync buttons themselves, so the busy pill skips them.
 const SYNC_OPS = ['fetching', 'pulling', 'pushing']
@@ -62,6 +63,7 @@ export function RepoView({ path }: { path: string }) {
   const stop = () => busyOp && void stopOperation(path, busyOp)
   const runTitle = busyOp ? `${opLabel(busyOp)}: click to stop` : ''
   const runClass = (kind: string) => (syncRun === kind ? ` running running-${kind}` : '')
+  const sync = useSyncDrag()
   const stopIcon = <Square className="ico stop-ico" aria-hidden />
   // Tooltips say what each sync button does here, so the three never need decoding.
   const upstream = s?.upstream ?? 'the remote'
@@ -149,10 +151,57 @@ export function RepoView({ path }: { path: string }) {
     { label: 'VS Code', onSelect: () => api.openWith(path, 'vsCode').catch(notifyError) },
   ]
 
+  // Beside the branch it syncs by default, close to where the mouse works; press and hold to move it.
+  const syncGroup = (
+    <div {...sync.groupProps} role="group" aria-label="Sync">
+      <button
+        className={`icon${runClass('fetch')}`}
+        disabled={busy && syncRun !== 'fetch'}
+        onClick={() => (syncRun === 'fetch' ? stop() : fetch.mutate([]))}
+        aria-label={syncRun === 'fetch' ? 'Stop fetching' : 'Fetch'}
+        title={syncRun === 'fetch' ? runTitle : fetchTitle}
+      >
+        <Cloud className={`ico ${syncRun === 'fetch' ? 'pulse' : ''}`} aria-hidden />
+        {syncRun === 'fetch' && stopIcon}
+      </button>
+      <button
+        className={`icon ${s?.behind ? 'counted next next-behind' : s ? 'idle' : ''}${runClass('pull')}`}
+        disabled={(busy && syncRun !== 'pull') || (!busy && !!s?.operation)}
+        onClick={() => (syncRun === 'pull' ? stop() : pull.mutate([]))}
+        aria-label={syncRun === 'pull' ? 'Stop pulling' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
+        title={syncRun === 'pull' ? runTitle : pullTitle}
+      >
+        <CloudDownload className={`ico ${syncRun === 'pull' ? 'pulse' : ''}`} aria-hidden />
+        {syncRun === 'pull' && stopIcon}
+        {s?.behind ? (
+          <span className="count" aria-hidden>
+            {s.behind}
+          </span>
+        ) : null}
+      </button>
+      <button
+        className={`icon ${s?.ahead ? 'counted next next-ahead' : s?.upstream ? 'idle' : ''}${runClass('push')}`}
+        disabled={(busy && syncRun !== 'push') || (!busy && !!s?.detached)}
+        aria-label={syncRun === 'push' ? 'Stop pushing' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
+        title={syncRun === 'push' ? runTitle : pushTitle}
+        onClick={() => (syncRun === 'push' ? stop() : push())}
+      >
+        <CloudUpload className={`ico ${syncRun === 'push' ? 'pulse' : ''}`} aria-hidden />
+        {syncRun === 'push' && stopIcon}
+        {s?.ahead ? (
+          <span className="count" aria-hidden>
+            {s.ahead}
+          </span>
+        ) : null}
+      </button>
+    </div>
+  )
+
   return (
     <div className="repo-view">
       <header className="toolbar repo-head">
         <div className="title">
+          {sync.spot === 'start' ? syncGroup : sync.slot('start')}
           <h1 title={repo?.path ?? path}>{repo?.name ?? path}</h1>
           {/* Pinned repos head the sidebar and Ctrl+P; the outline pin shows only on hover or focus. */}
           <button
@@ -181,54 +230,13 @@ export function RepoView({ path }: { path: string }) {
               <span className="upstream none">No upstream</span>
             ) : null}
           </span>
-          {/* Beside the branch it syncs, close to where the mouse works (lists, commit box). */}
-          <div className="icon-group" role="group" aria-label="Sync">
-            <button
-              className={`icon${runClass('fetch')}`}
-              disabled={busy && syncRun !== 'fetch'}
-              onClick={() => (syncRun === 'fetch' ? stop() : fetch.mutate([]))}
-              aria-label={syncRun === 'fetch' ? 'Stop fetching' : 'Fetch'}
-              title={syncRun === 'fetch' ? runTitle : fetchTitle}
-            >
-              <Cloud className={`ico ${syncRun === 'fetch' ? 'pulse' : ''}`} aria-hidden />
-              {syncRun === 'fetch' && stopIcon}
-            </button>
-            <button
-              className={`icon ${s?.behind ? 'counted next next-behind' : s ? 'idle' : ''}${runClass('pull')}`}
-              disabled={(busy && syncRun !== 'pull') || (!busy && !!s?.operation)}
-              onClick={() => (syncRun === 'pull' ? stop() : pull.mutate([]))}
-              aria-label={syncRun === 'pull' ? 'Stop pulling' : `Pull${s?.behind ? ` (${s.behind})` : ''}`}
-              title={syncRun === 'pull' ? runTitle : pullTitle}
-            >
-              <CloudDownload className={`ico ${syncRun === 'pull' ? 'pulse' : ''}`} aria-hidden />
-              {syncRun === 'pull' && stopIcon}
-              {s?.behind ? (
-                <span className="count" aria-hidden>
-                  {s.behind}
-                </span>
-              ) : null}
-            </button>
-            <button
-              className={`icon ${s?.ahead ? 'counted next next-ahead' : s?.upstream ? 'idle' : ''}${runClass('push')}`}
-              disabled={(busy && syncRun !== 'push') || (!busy && !!s?.detached)}
-              aria-label={syncRun === 'push' ? 'Stop pushing' : `Push${s?.ahead ? ` (${s.ahead})` : ''}`}
-              title={syncRun === 'push' ? runTitle : pushTitle}
-              onClick={() => (syncRun === 'push' ? stop() : push())}
-            >
-              <CloudUpload className={`ico ${syncRun === 'push' ? 'pulse' : ''}`} aria-hidden />
-              {syncRun === 'push' && stopIcon}
-              {s?.ahead ? (
-                <span className="count" aria-hidden>
-                  {s.ahead}
-                </span>
-              ) : null}
-            </button>
-          </div>
+          {sync.spot === 'branch' ? syncGroup : sync.slot('branch')}
           {/* What the repo is doing (fetch, commit, …) and Stop, next to the buttons that start most of it. */}
           <BusyChip path={path} except={SYNC_OPS} />
         </div>
         <div className="spacer" />
         <div className="head-actions">
+          {sync.spot === 'end' ? syncGroup : sync.slot('end')}
           {s?.remote && <DropMenu label={`Open in ${s.remote.kind === 'ado' ? 'ADO' : 'GitHub'}`} icon={Globe} items={remoteItems} />}
           <DropMenu label="Open" icon={FolderOpen} items={openItems} />
         </div>

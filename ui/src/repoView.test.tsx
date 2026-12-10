@@ -70,6 +70,7 @@ vi.mock('./api', () => ({
       ),
     ),
     checkout: vi.fn(() => Promise.resolve()),
+    runBatch: vi.fn(() => Promise.resolve()),
   },
   errorMessage: (e: unknown) => (e && typeof e === 'object' && 'message' in e ? (e as { message: string }).message : String(e)),
   errorDetail: () => null,
@@ -78,6 +79,8 @@ vi.mock('./api', () => ({
 
 const { api } = await import('./api')
 const { RepoView } = await import('./components/RepoView')
+const { useLayout, reloadLayout } = await import('./layout')
+const { HOLD_MS } = await import('./components/SyncSpot')
 
 const wrap = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>)
@@ -223,5 +226,102 @@ describe('Sync button tooltips', () => {
     expect(screen.getByRole('button', { name: 'Pull (2)' })).toHaveAttribute('title', 'Pull: bring 2 commits from origin/main into main')
     expect(screen.getByRole('button', { name: 'Push (1)' })).toHaveAttribute('title', 'Push: send 1 commit to origin/main')
     expect(screen.getByRole('button', { name: 'Fetch' }).title).toMatch(/^Fetch: check origin\/main for new commits/)
+  })
+})
+
+describe('sync buttons can move', () => {
+  const group = () => screen.getByRole('group', { name: 'Sync' })
+  const fetchButton = () => screen.getByRole('button', { name: 'Fetch' })
+  /** Which header part holds the group: before the name, beside the branch, or with the Open menus. */
+  const where = () => (group().closest('.head-actions') ? 'end' : group().nextElementSibling?.tagName === 'H1' ? 'start' : 'branch')
+  // The lifted group's box moves with its transform, as a browser reports it; it still counts at
+  // home, or every drop lands back where it started.
+  const place = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-sync-spot]')) {
+      const x =
+        { start: 0, branch: 300, end: 800 }[el.dataset.syncSpot!]! + Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
+      el.getBoundingClientRect = () => ({ left: x, right: x + 2, top: 0, bottom: 20, width: 2, height: 20, x, y: 0 }) as DOMRect
+    }
+  }
+  const hold = async () => {
+    fireEvent.pointerDown(fetchButton(), { button: 0, clientX: 300, clientY: 10, pointerId: 1, pointerType: 'mouse' })
+    await act(() => vi.advanceTimersByTimeAsync(HOLD_MS))
+  }
+  const moveTo = (x: number) => {
+    place()
+    fireEvent.pointerMove(group(), { clientX: x - 10, clientY: 10, pointerId: 1 })
+    place()
+    fireEvent.pointerMove(group(), { clientX: x, clientY: 10, pointerId: 1 })
+  }
+
+  beforeEach(() => {
+    localStorage.removeItem('layout')
+    reloadLayout()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('Alt+arrows move it between spots, keep focus on the same button, and the spot is remembered', async () => {
+    wrap(<RepoView path={PATH} />)
+    await screen.findByRole('group', { name: 'Sync' })
+    expect(where()).toBe('branch')
+    fetchButton().focus()
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowRight' })
+    expect(where()).toBe('branch')
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
+    expect(where()).toBe('end')
+    expect(document.activeElement).toBe(fetchButton())
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
+    expect(where()).toBe('end')
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
+    expect(where()).toBe('start')
+    expect(JSON.parse(localStorage.getItem('layout')!).syncSpot).toBe('start')
+
+    cleanup()
+    reloadLayout()
+    wrap(<RepoView path={PATH} />)
+    await screen.findByRole('group', { name: 'Sync' })
+    expect(where()).toBe('start')
+  })
+
+  it('press and hold lifts it; dropping moves it to the nearest spot without clicking the button; Esc cancels', async () => {
+    wrap(<RepoView path={PATH} />)
+    await screen.findByRole('group', { name: 'Sync' })
+    vi.useFakeTimers()
+    await hold()
+    expect(group().classList.contains('lifted')).toBe(true)
+    expect(document.querySelectorAll('.sync-slot')).toHaveLength(2)
+    moveTo(760)
+    expect(document.querySelector('.sync-slot.target')?.getAttribute('data-sync-spot')).toBe('end')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(document.querySelectorAll('.sync-slot')).toHaveLength(0)
+    fireEvent.pointerUp(group(), { pointerId: 1 })
+    expect(where()).toBe('branch')
+
+    await hold()
+    moveTo(20)
+    fireEvent.pointerUp(group(), { pointerId: 1 })
+    fireEvent.click(fetchButton())
+    expect(where()).toBe('start')
+    expect(useLayout.getState().syncSpot).toBe('start')
+    expect(api.runBatch).not.toHaveBeenCalled()
+  })
+
+  it('a quick press, or one that moves before the hold completes, stays an ordinary press', async () => {
+    wrap(<RepoView path={PATH} />)
+    await screen.findByRole('group', { name: 'Sync' })
+    vi.useFakeTimers()
+    fireEvent.pointerDown(fetchButton(), { button: 0, clientX: 300, clientY: 10, pointerId: 1, pointerType: 'mouse' })
+    fireEvent.pointerUp(fetchButton(), { pointerId: 1 })
+    fireEvent.click(fetchButton())
+    await act(() => vi.advanceTimersByTimeAsync(HOLD_MS))
+    expect(group().classList.contains('lifted')).toBe(false)
+    expect(api.runBatch).toHaveBeenCalledWith('fetch', [PATH], true)
+
+    fireEvent.pointerDown(fetchButton(), { button: 0, clientX: 300, clientY: 10, pointerId: 1, pointerType: 'mouse' })
+    fireEvent.pointerMove(group(), { clientX: 320, clientY: 10, pointerId: 1 })
+    await act(() => vi.advanceTimersByTimeAsync(HOLD_MS))
+    expect(group().classList.contains('lifted')).toBe(false)
+    expect(where()).toBe('branch')
   })
 })
