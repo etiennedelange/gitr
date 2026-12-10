@@ -7,6 +7,11 @@ export type FileView = 'tree' | 'list'
 export type DashboardView = 'table' | 'compact' | 'detailed'
 const DASHBOARD_VIEWS: DashboardView[] = ['table', 'compact', 'detailed']
 
+/** Where the repo header's sync buttons sit, left to right: before the repo name, beside the
+ *  branch (the default), or at the right with the Open menus. Moved by dragging their grip. */
+export type SyncSpot = 'start' | 'branch' | 'end'
+export const SYNC_SPOTS: SyncSpot[] = ['start', 'branch', 'end']
+
 /** Pane sizes the user dragged, in CSS pixels; absent means the pane's default. */
 export interface PaneSizes {
   /** Width of the sidebar. */
@@ -28,6 +33,8 @@ interface LayoutStore extends PaneSizes {
   setFileView: (v: FileView) => void
   dashboardView: DashboardView
   setDashboardView: (v: DashboardView) => void
+  syncSpot: SyncSpot
+  setSyncSpot: (s: SyncSpot) => void
   /** `undefined` puts the pane back to its default size. */
   setPane: (pane: Pane, size: number | undefined) => void
 }
@@ -36,7 +43,7 @@ const KEY = 'layout'
 const PANES: Pane[] = ['sidebar', 'changesList', 'changesSplit', 'historyList', 'historyFiles']
 
 /** The saved layout; anything missing or malformed falls back to the default. */
-type Saved = PaneSizes & { fileView: FileView; dashboardView: DashboardView }
+type Saved = PaneSizes & { fileView: FileView; dashboardView: DashboardView; syncSpot: SyncSpot }
 
 function load(): Saved {
   let saved: Record<string, unknown> = {}
@@ -49,6 +56,7 @@ function load(): Saved {
   const out: Saved = {
     fileView: saved.fileView === 'list' ? 'list' : 'tree',
     dashboardView: DASHBOARD_VIEWS.find((v) => v === saved.dashboardView) ?? 'compact',
+    syncSpot: SYNC_SPOTS.find((v) => v === saved.syncSpot) ?? 'branch',
   }
   for (const p of PANES) {
     const n = saved[p]
@@ -58,7 +66,7 @@ function load(): Saved {
 }
 
 function save(s: LayoutStore) {
-  const out: Record<string, unknown> = { fileView: s.fileView, dashboardView: s.dashboardView }
+  const out: Record<string, unknown> = { fileView: s.fileView, dashboardView: s.dashboardView, syncSpot: s.syncSpot }
   for (const p of PANES) if (s[p] !== undefined) out[p] = s[p]
   try {
     localStorage.setItem(KEY, JSON.stringify(out))
@@ -71,6 +79,7 @@ export const useLayout = create<LayoutStore>((set) => ({
   ...load(),
   setFileView: (fileView) => set({ fileView }),
   setDashboardView: (dashboardView) => set({ dashboardView }),
+  setSyncSpot: (syncSpot) => set({ syncSpot }),
   setPane: (pane, size) => set({ [pane]: size }),
 }))
 useLayout.subscribe(save)

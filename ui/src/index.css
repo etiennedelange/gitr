@@ -1389,6 +1389,62 @@ body.resizing-y * {
   font-size: var(--fs-sm);
 }
 
+/* ---------------------------------------------------------------- tooltip */
+/* Every title in the app shows here instead of the system's tooltip (lib/tooltips.ts): a small
+ * overlay sheet like the menus, in secondary ink, with any shortcut set as keys on the right. */
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 320px;
+  padding: var(--s2) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--overlay);
+  box-shadow: var(--shadow-float);
+  color: var(--ink-2);
+  font: 400 var(--fs-xs) / 1.4 var(--font-ui);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  pointer-events: none;
+  animation: tooltip-in var(--t-fast) var(--ease);
+}
+.tooltip[hidden] {
+  display: none;
+}
+.tooltip-keys {
+  display: inline-flex;
+  gap: var(--s1);
+  margin-left: var(--s4);
+  vertical-align: 1px;
+}
+.tooltip-keys kbd {
+  min-width: 18px;
+  padding: 0 var(--s2);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 16px;
+}
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+.tooltip[data-side='above'] {
+  animation-name: tooltip-in-above;
+}
+@keyframes tooltip-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- dropdown menu */
 .menu {
   position: relative;
@@ -2295,6 +2351,46 @@ button.branch-name .ico {
   width: calc(var(--ctl) - 2px);
   height: calc(var(--ctl) - 6px);
   border-radius: var(--r);
+}
+/* The capsule moves between the header's spots (left of the name, beside the branch, with the Open
+ * menus): press and hold it and it lifts, follows the pointer, and a cobalt line marks where it
+ * lands. Nothing shows until then; it's moved once or twice, not every day. */
+.head-actions .sync-group {
+  margin-right: var(--s4);
+}
+.sync-group.lifted {
+  position: relative;
+  z-index: 30;
+  box-shadow: var(--shadow-float);
+  cursor: grabbing;
+  animation: sync-lift var(--t) var(--ease);
+}
+@keyframes sync-lift {
+  from {
+    box-shadow: none;
+  }
+}
+.sync-group.lifted button {
+  cursor: grabbing;
+  pointer-events: none;
+}
+.sync-slot {
+  flex: none;
+  align-self: center;
+  width: 2px;
+  height: var(--ctl-xs);
+  margin: 0 var(--s2);
+  border-radius: 1px;
+  background: var(--line-strong);
+}
+.sync-slot.target {
+  width: 3px;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-group.lifted {
+    animation: none;
+  }
 }
 /* Full ink, but Pull and Push keep their state's colour (blue, green) when something waits. */
 .icon-group button.icon:not(.next) {

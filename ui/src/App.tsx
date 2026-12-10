@@ -21,6 +21,7 @@ import { Splitter } from './components/Splitter'
 import { useLayout } from './layout'
 import { WindowControls } from './components/WindowControls'
 import { installWindowDrag } from './lib/windowDrag'
+import { installTooltips } from './lib/tooltips'
 
 const SIDEBAR_MIN = 180
 const SIDEBAR_MAX = 480
@@ -52,6 +53,7 @@ export default function App() {
   }, [])
 
   useEffect(() => installWindowDrag(document), [])
+  useEffect(() => installTooltips(document), [])
 
   useEffect(() => {
     api.devtoolsAvailable().then(useApp.getState().setDevtools, () => {})
