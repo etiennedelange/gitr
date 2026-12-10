@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Fetch, Pull and Push felt slow to respond.** After a click, the button took up to a second to start pulsing. It now pulses the moment you click, and the other two dim straight away. Extra clicks while it starts are ignored, and a click counts as Stop only after a short moment, so a double-click can't start a fetch and stop it again.
+
 ## [0.2.14] - 2026-12-10
 
 ### Added

@@ -43,7 +43,10 @@ export function reportOutcome(outcome: IntegrateOutcome, done: string) {
  * Pull that handles a diverged branch: fetch; nothing to do → say so; only behind → fast-forward
  * as before; diverged → ask once with the counts, then rebase or merge (and push when `push`).
  */
-export async function runIntegrate(repo: string, { push }: { push: boolean }): Promise<void> {
+export async function runIntegrate(
+  repo: string,
+  { push, beforeAsk }: { push: boolean; /** Called just before it asks how to integrate. */ beforeAsk?: () => void },
+): Promise<void> {
   const d = await api.divergence(repo)
   if (!d.upstream) {
     info('This branch has no upstream branch.')
@@ -65,6 +68,7 @@ export async function runIntegrate(repo: string, { push }: { push: boolean }): P
     return
   }
   const verb = strategyVerb(d.strategy)
+  beforeAsk?.()
   const ok = await ask(divergenceQuestion(d, push), {
     title: d.strategy === 'rebase' ? `Rebase onto ${d.upstream}` : `Merge ${d.upstream}`,
     kind: 'info',

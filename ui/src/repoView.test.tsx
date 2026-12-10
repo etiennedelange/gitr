@@ -71,6 +71,7 @@ vi.mock('./api', () => ({
     ),
     checkout: vi.fn(() => Promise.resolve()),
     runBatch: vi.fn(() => Promise.resolve()),
+    cancelOperation: vi.fn(() => Promise.resolve()),
   },
   errorMessage: (e: unknown) => (e && typeof e === 'object' && 'message' in e ? (e as { message: string }).message : String(e)),
   errorDetail: () => null,
@@ -81,6 +82,7 @@ const { api } = await import('./api')
 const { RepoView } = await import('./components/RepoView')
 const { useLayout, reloadLayout } = await import('./layout')
 const { HOLD_MS } = await import('./components/SyncSpot')
+const { STOP_GRACE } = await import('./components/RepoView')
 
 const wrap = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>)
@@ -323,5 +325,53 @@ describe('sync buttons can move', () => {
     await act(() => vi.advanceTimersByTimeAsync(HOLD_MS))
     expect(group().classList.contains('lifted')).toBe(false)
     expect(where()).toBe('branch')
+  })
+})
+
+describe('sync buttons answer the click at once', () => {
+  it('Fetch pulses from the click, before the backend reports it busy; the others wait and a second click does nothing', async () => {
+    let done!: () => void
+    vi.mocked(api.runBatch).mockReturnValueOnce(new Promise((r) => (done = () => r([]))))
+    wrap(<RepoView path={PATH} />)
+    const fetchButton = await screen.findByRole('button', { name: 'Fetch' })
+    await act(async () => fireEvent.click(fetchButton))
+    expect(fetchButton.classList.contains('running-fetch')).toBe(true)
+    expect(fetchButton.querySelector('.pulse')).not.toBeNull()
+    expect(fetchButton.getAttribute('aria-label')).toBe('Fetching')
+    expect(fetchButton.querySelector('.stop-ico')).toBeNull()
+    expect((screen.getByRole('button', { name: /^Pull/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: /^Push/ }) as HTMLButtonElement).disabled).toBe(true)
+    await act(async () => fireEvent.click(fetchButton))
+    await flush()
+    expect(api.runBatch).toHaveBeenCalledTimes(1)
+    expect(fetchButton.classList.contains('running-fetch')).toBe(true)
+
+    await act(async () => done())
+    await flush()
+    expect(fetchButton.classList.contains('running-fetch')).toBe(false)
+    expect((screen.getByRole('button', { name: /^Pull/ }) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('once the backend reports it, the button offers Stop, but only after a grace so a double-click cannot stop it', async () => {
+    vi.mocked(api.runBatch).mockReturnValueOnce(new Promise(() => {}))
+    const cancel = vi.mocked(api.cancelOperation)
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000)
+    try {
+      wrap(<RepoView path={PATH} />)
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Fetch' })))
+      await act(async () => useApp.getState().setRepoBusy(PATH, 'fetching'))
+      const stop = await screen.findByRole('button', { name: 'Stop fetching' })
+      expect(stop.querySelector('.stop-ico')).not.toBeNull()
+      now.mockReturnValue(1_000 + STOP_GRACE - 1)
+      await act(async () => fireEvent.click(stop))
+      await flush()
+      expect(cancel).not.toHaveBeenCalled()
+      now.mockReturnValue(1_000 + STOP_GRACE)
+      await act(async () => fireEvent.click(stop))
+      await flush()
+      expect(cancel).toHaveBeenCalledWith(PATH)
+    } finally {
+      now.mockRestore()
+    }
   })
 })
