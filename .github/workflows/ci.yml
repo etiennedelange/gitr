@@ -57,6 +57,8 @@ jobs:
 
   rust:
     # Windows is the target platform; Linux matches the dev container; macOS keeps the non-Windows paths honest.
+    # macOS is not a required check (tools/release/github-settings.sh): GitHub's macOS runners are often
+    # short, and a job that never gets one mustn't block merges or a release.
     strategy:
       fail-fast: false
       matrix:

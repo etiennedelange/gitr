@@ -1,7 +1,7 @@
 // pnpm test:tools (node --test)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compareVersions, hasNotes, nextVersion, versionProblem } from './ship.mjs';
+import { auditPlan, compareVersions, hasNotes, nextVersion, versionProblem } from './ship.mjs';
 
 test('compareVersions follows semver precedence', () => {
   const ordered = ['0.1.0', '0.1.1', '0.2.0-alpha', '0.2.0-alpha.1', '0.2.0-alpha.beta', '0.2.0-beta.2', '0.2.0-beta.11', '0.2.0', '0.10.0', '1.0.0'];
@@ -48,4 +48,20 @@ test('nextVersion finishes a pre-release', () => {
   assert.equal(nextVersion(['v1.2.0-beta.1'], '1.2.0-beta.1', 'major'), '2.0.0');
   assert.equal(nextVersion(['v2.0.0-rc.1'], '2.0.0-rc.1', 'major'), '2.0.0');
   assert.equal(nextVersion(['v1.2.3-rc.1'], '1.2.3-rc.1', 'minor'), '1.3.0');
+});
+
+test('auditPlan fixes yanked crates itself and stops on anything else', () => {
+  const pkg = (name, version) => ({ name, version });
+  const report = {
+    vulnerabilities: { found: true, count: 1, list: [{ advisory: { id: 'RUSTSEC-2026-0001', title: 'Bad thing' }, package: pkg('url', '2.5.8') }] },
+    warnings: {
+      yanked: [{ kind: 'yanked', advisory: null, package: pkg('serde', '1.0.229') }],
+      unmaintained: [{ kind: 'unmaintained', advisory: { id: 'RUSTSEC-2026-0002' }, package: pkg('chrono', '0.4.0') }],
+    },
+  };
+  assert.deepEqual(auditPlan(report), {
+    yanked: ['serde@1.0.229'],
+    blocking: ['url@2.5.8: RUSTSEC-2026-0001 Bad thing', 'chrono@0.4.0: unmaintained (RUSTSEC-2026-0002)'],
+  });
+  assert.deepEqual(auditPlan({ vulnerabilities: { list: [] }, warnings: {} }), { yanked: [], blocking: [] });
 });
