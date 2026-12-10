@@ -233,7 +233,8 @@ export function RepoView({ path }: { path: string }) {
 
   return (
     <div className="repo-view">
-      <header className="toolbar repo-head">
+      {/* The centre spot shows while the sync buttons sit there or are lifted to move. */}
+      <header className={`toolbar repo-head${sync.spot === 'center' || sync.lifted ? ' sync-centred' : ''}`}>
         <div className="title">
           {sync.spot === 'start' ? syncGroup : sync.slot('start')}
           <h1 title={repo?.path ?? path}>{repo?.name ?? path}</h1>
@@ -267,6 +268,8 @@ export function RepoView({ path }: { path: string }) {
           {sync.spot === 'branch' ? syncGroup : sync.slot('branch')}
           {/* What the repo is doing (fetch, commit, …) and Stop, next to the buttons that start most of it. */}
           <BusyChip path={path} except={SYNC_OPS} />
+          {/* The centre spot: the title's leftover space, with the buttons centred in it. */}
+          <div className="sync-centre">{sync.spot === 'center' ? syncGroup : sync.slot('center')}</div>
         </div>
         <div className="spacer" />
         <div className="head-actions">

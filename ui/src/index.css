@@ -2358,6 +2358,19 @@ button.branch-name .ico {
 .head-actions .sync-group {
   margin-right: var(--s4);
 }
+/* The centre spot: the title's last item, absent until the buttons sit there or are being moved.
+ * Then it takes the title's leftover space (the title takes the header's, as always, so nothing
+ * wraps differently) and centres them in it; it never gets narrower than the buttons, so the
+ * upstream name gives way first, as it does at the other spots. */
+.sync-centre {
+  display: none;
+}
+.repo-head.sync-centred .sync-centre {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  align-items: center;
+}
 .sync-group.lifted {
   position: relative;
   z-index: 30;

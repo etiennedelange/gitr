@@ -235,13 +235,21 @@ describe('sync buttons can move', () => {
   const group = () => screen.getByRole('group', { name: 'Sync' })
   const fetchButton = () => screen.getByRole('button', { name: 'Fetch' })
   /** Which header part holds the group: before the name, beside the branch, or with the Open menus. */
-  const where = () => (group().closest('.head-actions') ? 'end' : group().nextElementSibling?.tagName === 'H1' ? 'start' : 'branch')
+  const where = () =>
+    group().closest('.head-actions')
+      ? 'end'
+      : group().closest('.sync-centre')
+        ? 'center'
+        : group().nextElementSibling?.tagName === 'H1'
+          ? 'start'
+          : 'branch'
   // The lifted group's box moves with its transform, as a browser reports it; it still counts at
   // home, or every drop lands back where it started.
   const place = () => {
     for (const el of document.querySelectorAll<HTMLElement>('[data-sync-spot]')) {
       const x =
-        { start: 0, branch: 300, end: 800 }[el.dataset.syncSpot!]! + Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
+        { start: 0, branch: 300, center: 550, end: 800 }[el.dataset.syncSpot!]! +
+        Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
       el.getBoundingClientRect = () => ({ left: x, right: x + 2, top: 0, bottom: 20, width: 2, height: 20, x, y: 0 }) as DOMRect
     }
   }
@@ -270,12 +278,15 @@ describe('sync buttons can move', () => {
     fireEvent.keyDown(fetchButton(), { key: 'ArrowRight' })
     expect(where()).toBe('branch')
     fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
-    expect(where()).toBe('end')
+    expect(where()).toBe('center')
+    expect(document.querySelector('.repo-head')!.classList.contains('sync-centred')).toBe(true)
     expect(document.activeElement).toBe(fetchButton())
     fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
     expect(where()).toBe('end')
-    fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
-    fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
+    expect(document.querySelector('.repo-head')!.classList.contains('sync-centred')).toBe(false)
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
+    expect(where()).toBe('end')
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
     expect(where()).toBe('start')
     expect(JSON.parse(localStorage.getItem('layout')!).syncSpot).toBe('start')
 
@@ -292,7 +303,7 @@ describe('sync buttons can move', () => {
     vi.useFakeTimers()
     await hold()
     expect(group().classList.contains('lifted')).toBe(true)
-    expect(document.querySelectorAll('.sync-slot')).toHaveLength(2)
+    expect(document.querySelectorAll('.sync-slot')).toHaveLength(3)
     moveTo(760)
     expect(document.querySelector('.sync-slot.target')?.getAttribute('data-sync-spot')).toBe('end')
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -307,6 +318,16 @@ describe('sync buttons can move', () => {
     expect(where()).toBe('start')
     expect(useLayout.getState().syncSpot).toBe('start')
     expect(api.runBatch).not.toHaveBeenCalled()
+
+    await hold()
+    moveTo(560)
+    fireEvent.pointerUp(group(), { pointerId: 1 })
+    expect(where()).toBe('center')
+    // The guard against the drop's click lasts one task; after it, a click is a click again.
+    await act(() => vi.advanceTimersByTimeAsync(1))
+    fireEvent.click(fetchButton())
+    await act(() => vi.advanceTimersByTimeAsync(1))
+    expect(api.runBatch).toHaveBeenCalledTimes(1)
   })
 
   it('a quick press, or one that moves before the hold completes, stays an ordinary press', async () => {
