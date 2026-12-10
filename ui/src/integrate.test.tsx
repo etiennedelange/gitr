@@ -109,6 +109,31 @@ describe('repo view Pull on a diverged branch', () => {
     expect(lastToast()).toBe('Rebased onto origin/main')
   })
 
+  it('Pull pulses from the click, but not while its question is open', async () => {
+    let answer: ((ok: boolean) => void) | undefined
+    ask.mockReturnValueOnce(new Promise((r) => (answer = r)))
+    let divergenceDone!: () => void
+    vi.mocked(api.divergence).mockReturnValueOnce(new Promise((r) => (divergenceDone = () => r(divergence))))
+    try {
+      wrap(<RepoView path={PATH} />)
+      const button = await screen.findByRole('button', { name: /^Pull/ })
+      await act(async () => fireEvent.click(button))
+      expect(button.classList.contains('running-pull')).toBe(true)
+      await act(async () => divergenceDone())
+      await flush()
+      expect(ask).toHaveBeenCalledTimes(1)
+      expect(button.classList.contains('running-pull')).toBe(false)
+    } finally {
+      // Even when an expectation failed: no question left open, nothing queued for the next test.
+      divergenceDone()
+      await act(async () => answer?.(false))
+      ask.mockReset()
+      vi.mocked(api.divergence).mockReset()
+      vi.mocked(api.divergence).mockImplementation(() => Promise.resolve(divergence))
+      await flush()
+    }
+  })
+
   it('merge wording when the strategy is merge (facts 1, 2, 10)', async () => {
     divergence = { ...divergence, ahead: 1, strategy: 'merge' }
     integrateResult = { outcome: { kind: 'done' }, strategy: 'merge', pushed: false }

@@ -8,9 +8,10 @@ export type DashboardView = 'table' | 'compact' | 'detailed'
 const DASHBOARD_VIEWS: DashboardView[] = ['table', 'compact', 'detailed']
 
 /** Where the repo header's sync buttons sit, left to right: before the repo name, beside the
- *  branch (the default), or at the right with the Open menus. Moved by dragging their grip. */
-export type SyncSpot = 'start' | 'branch' | 'end'
-export const SYNC_SPOTS: SyncSpot[] = ['start', 'branch', 'end']
+ *  branch (the default), centred in the space between the branch and the right-hand menus, or at
+ *  the right with the Open menus. Moved by pressing and holding them, or Alt+Left/Right. */
+export type SyncSpot = 'start' | 'branch' | 'center' | 'end'
+export const SYNC_SPOTS: SyncSpot[] = ['start', 'branch', 'center', 'end']
 
 /** Pane sizes the user dragged, in CSS pixels; absent means the pane's default. */
 export interface PaneSizes {

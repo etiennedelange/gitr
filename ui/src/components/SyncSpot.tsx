@@ -88,13 +88,6 @@ export function useSyncDrag() {
         if (!p) return
         p.lifted = true
         p.el.setPointerCapture?.(p.id)
-        // The press ends in a drop, not a click on the button it started on.
-        const swallow = (ev: MouseEvent) => {
-          ev.stopPropagation()
-          ev.preventDefault()
-        }
-        p.el.ownerDocument.addEventListener('click', swallow, { capture: true, once: true })
-        setTimeout(() => p.el.ownerDocument.removeEventListener('click', swallow, { capture: true }), 0)
         setLift({ dx: 0, dy: 0 })
       }, HOLD_MS)
     },
@@ -111,7 +104,19 @@ export function useSyncDrag() {
       setTarget(nearestSpot(root(), e.clientX, e.clientY, lift ?? { dx: 0, dy: 0 }))
     },
     onPointerUp: () => {
-      if (press.current?.lifted && target) setSpot(target)
+      const p = press.current
+      if (p?.lifted) {
+        // The press ends in a drop, not a click on the button it started on. The click comes in
+        // the same task as this pointerup, so the guard goes once that task is done.
+        const doc = p.el.ownerDocument
+        const swallow = (ev: MouseEvent) => {
+          ev.stopPropagation()
+          ev.preventDefault()
+        }
+        doc.addEventListener('click', swallow, { capture: true, once: true })
+        setTimeout(() => doc.removeEventListener('click', swallow, { capture: true }), 0)
+        if (target) setSpot(target)
+      }
       end()
     },
     onPointerCancel: end,
@@ -131,5 +136,5 @@ export function useSyncDrag() {
   const slot = (at: SyncSpot) =>
     lift && at !== spot ? <span className={`sync-slot${target === at ? ' target' : ''}`} data-sync-spot={at} aria-hidden /> : null
 
-  return { spot, groupProps, slot }
+  return { spot, groupProps, slot, lifted: !!lift }
 }

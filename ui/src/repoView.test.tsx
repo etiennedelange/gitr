@@ -71,6 +71,7 @@ vi.mock('./api', () => ({
     ),
     checkout: vi.fn(() => Promise.resolve()),
     runBatch: vi.fn(() => Promise.resolve()),
+    cancelOperation: vi.fn(() => Promise.resolve()),
   },
   errorMessage: (e: unknown) => (e && typeof e === 'object' && 'message' in e ? (e as { message: string }).message : String(e)),
   errorDetail: () => null,
@@ -81,6 +82,7 @@ const { api } = await import('./api')
 const { RepoView } = await import('./components/RepoView')
 const { useLayout, reloadLayout } = await import('./layout')
 const { HOLD_MS } = await import('./components/SyncSpot')
+const { STOP_GRACE } = await import('./components/RepoView')
 
 const wrap = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>)
@@ -233,13 +235,21 @@ describe('sync buttons can move', () => {
   const group = () => screen.getByRole('group', { name: 'Sync' })
   const fetchButton = () => screen.getByRole('button', { name: 'Fetch' })
   /** Which header part holds the group: before the name, beside the branch, or with the Open menus. */
-  const where = () => (group().closest('.head-actions') ? 'end' : group().nextElementSibling?.tagName === 'H1' ? 'start' : 'branch')
+  const where = () =>
+    group().closest('.head-actions')
+      ? 'end'
+      : group().closest('.sync-centre')
+        ? 'center'
+        : group().nextElementSibling?.tagName === 'H1'
+          ? 'start'
+          : 'branch'
   // The lifted group's box moves with its transform, as a browser reports it; it still counts at
   // home, or every drop lands back where it started.
   const place = () => {
     for (const el of document.querySelectorAll<HTMLElement>('[data-sync-spot]')) {
       const x =
-        { start: 0, branch: 300, end: 800 }[el.dataset.syncSpot!]! + Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
+        { start: 0, branch: 300, center: 550, end: 800 }[el.dataset.syncSpot!]! +
+        Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
       el.getBoundingClientRect = () => ({ left: x, right: x + 2, top: 0, bottom: 20, width: 2, height: 20, x, y: 0 }) as DOMRect
     }
   }
@@ -268,12 +278,15 @@ describe('sync buttons can move', () => {
     fireEvent.keyDown(fetchButton(), { key: 'ArrowRight' })
     expect(where()).toBe('branch')
     fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
-    expect(where()).toBe('end')
+    expect(where()).toBe('center')
+    expect(document.querySelector('.repo-head')!.classList.contains('sync-centred')).toBe(true)
     expect(document.activeElement).toBe(fetchButton())
     fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
     expect(where()).toBe('end')
-    fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
-    fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
+    expect(document.querySelector('.repo-head')!.classList.contains('sync-centred')).toBe(false)
+    fireEvent.keyDown(fetchButton(), { key: 'ArrowRight', altKey: true })
+    expect(where()).toBe('end')
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(fetchButton(), { key: 'ArrowLeft', altKey: true })
     expect(where()).toBe('start')
     expect(JSON.parse(localStorage.getItem('layout')!).syncSpot).toBe('start')
 
@@ -290,7 +303,7 @@ describe('sync buttons can move', () => {
     vi.useFakeTimers()
     await hold()
     expect(group().classList.contains('lifted')).toBe(true)
-    expect(document.querySelectorAll('.sync-slot')).toHaveLength(2)
+    expect(document.querySelectorAll('.sync-slot')).toHaveLength(3)
     moveTo(760)
     expect(document.querySelector('.sync-slot.target')?.getAttribute('data-sync-spot')).toBe('end')
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -305,6 +318,16 @@ describe('sync buttons can move', () => {
     expect(where()).toBe('start')
     expect(useLayout.getState().syncSpot).toBe('start')
     expect(api.runBatch).not.toHaveBeenCalled()
+
+    await hold()
+    moveTo(560)
+    fireEvent.pointerUp(group(), { pointerId: 1 })
+    expect(where()).toBe('center')
+    // The guard against the drop's click lasts one task; after it, a click is a click again.
+    await act(() => vi.advanceTimersByTimeAsync(1))
+    fireEvent.click(fetchButton())
+    await act(() => vi.advanceTimersByTimeAsync(1))
+    expect(api.runBatch).toHaveBeenCalledTimes(1)
   })
 
   it('a quick press, or one that moves before the hold completes, stays an ordinary press', async () => {
@@ -323,5 +346,53 @@ describe('sync buttons can move', () => {
     await act(() => vi.advanceTimersByTimeAsync(HOLD_MS))
     expect(group().classList.contains('lifted')).toBe(false)
     expect(where()).toBe('branch')
+  })
+})
+
+describe('sync buttons answer the click at once', () => {
+  it('Fetch pulses from the click, before the backend reports it busy; the others wait and a second click does nothing', async () => {
+    let done!: () => void
+    vi.mocked(api.runBatch).mockReturnValueOnce(new Promise((r) => (done = () => r([]))))
+    wrap(<RepoView path={PATH} />)
+    const fetchButton = await screen.findByRole('button', { name: 'Fetch' })
+    await act(async () => fireEvent.click(fetchButton))
+    expect(fetchButton.classList.contains('running-fetch')).toBe(true)
+    expect(fetchButton.querySelector('.pulse')).not.toBeNull()
+    expect(fetchButton.getAttribute('aria-label')).toBe('Fetching')
+    expect(fetchButton.querySelector('.stop-ico')).toBeNull()
+    expect((screen.getByRole('button', { name: /^Pull/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: /^Push/ }) as HTMLButtonElement).disabled).toBe(true)
+    await act(async () => fireEvent.click(fetchButton))
+    await flush()
+    expect(api.runBatch).toHaveBeenCalledTimes(1)
+    expect(fetchButton.classList.contains('running-fetch')).toBe(true)
+
+    await act(async () => done())
+    await flush()
+    expect(fetchButton.classList.contains('running-fetch')).toBe(false)
+    expect((screen.getByRole('button', { name: /^Pull/ }) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('once the backend reports it, the button offers Stop, but only after a grace so a double-click cannot stop it', async () => {
+    vi.mocked(api.runBatch).mockReturnValueOnce(new Promise(() => {}))
+    const cancel = vi.mocked(api.cancelOperation)
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000)
+    try {
+      wrap(<RepoView path={PATH} />)
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Fetch' })))
+      await act(async () => useApp.getState().setRepoBusy(PATH, 'fetching'))
+      const stop = await screen.findByRole('button', { name: 'Stop fetching' })
+      expect(stop.querySelector('.stop-ico')).not.toBeNull()
+      now.mockReturnValue(1_000 + STOP_GRACE - 1)
+      await act(async () => fireEvent.click(stop))
+      await flush()
+      expect(cancel).not.toHaveBeenCalled()
+      now.mockReturnValue(1_000 + STOP_GRACE)
+      await act(async () => fireEvent.click(stop))
+      await flush()
+      expect(cancel).toHaveBeenCalledWith(PATH)
+    } finally {
+      now.mockRestore()
+    }
   })
 })
