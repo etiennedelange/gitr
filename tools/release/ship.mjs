@@ -201,7 +201,8 @@ async function main(argv) {
       git('add', 'Cargo.toml', 'Cargo.lock', 'CHANGELOG.md');
       // Signs as configured (commit.gpgsign).
       if (!show('git', ['commit', '--quiet', '-m', `Release ${version}`])) fail('git commit failed (see above). Fix it and run this again.');
-      // A crate yanked upstream since the last release fails CI's audit; take its next patch instead.
+      // A crate yanked upstream since the last release fails CI's audit; take its newest semver-compatible
+      // version instead. That changes Cargo.lock, so the release PR gets CI's full build and test run.
       const yanked = cargoAudit()?.yanked ?? [];
       if (yanked.length) {
         step(`Updating yanked crates: ${yanked.join(', ')}`);
