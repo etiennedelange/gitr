@@ -1492,7 +1492,7 @@ dependencies = [
 
 [[package]]
 name = "gitr"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "gitr-ai",
  "gitr-core",
@@ -1520,7 +1520,7 @@ dependencies = [
 
 [[package]]
 name = "gitr-ai"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "async-trait",
  "github-copilot-sdk",
@@ -1533,7 +1533,7 @@ dependencies = [
 
 [[package]]
 name = "gitr-core"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "gix",
  "libc",
@@ -1551,7 +1551,7 @@ dependencies = [
 
 [[package]]
 name = "gitr-remote"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "serde",
 ]
