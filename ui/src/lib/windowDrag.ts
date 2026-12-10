@@ -14,7 +14,8 @@ export function current() {
 /** Elements a press on starts a window drag: the bars at the top of the window. */
 const DRAG = '.brand, .toolbar, .main > .banner'
 /** Inside a drag bar, these keep their own clicks. */
-const INTERACTIVE = 'button, a, input, select, textarea, label, summary, [role="button"], [role="tab"], [contenteditable], .caption, .sync-group'
+const INTERACTIVE =
+  'button, a, input, select, textarea, label, summary, [role="button"], [role="tab"], [contenteditable], .caption, .sync-group'
 
 /** True when a primary press on `target` should move the window instead of reaching the page. */
 export function isDragTarget(target: EventTarget | null): boolean {

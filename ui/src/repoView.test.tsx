@@ -233,13 +233,13 @@ describe('sync buttons can move', () => {
   const group = () => screen.getByRole('group', { name: 'Sync' })
   const fetchButton = () => screen.getByRole('button', { name: 'Fetch' })
   /** Which header part holds the group: before the name, beside the branch, or with the Open menus. */
-  const where = () =>
-    group().closest('.head-actions') ? 'end' : group().nextElementSibling?.tagName === 'H1' ? 'start' : 'branch'
+  const where = () => (group().closest('.head-actions') ? 'end' : group().nextElementSibling?.tagName === 'H1' ? 'start' : 'branch')
   // The lifted group's box moves with its transform, as a browser reports it; it still counts at
   // home, or every drop lands back where it started.
   const place = () => {
     for (const el of document.querySelectorAll<HTMLElement>('[data-sync-spot]')) {
-      const x = { start: 0, branch: 300, end: 800 }[el.dataset.syncSpot!]! + Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
+      const x =
+        { start: 0, branch: 300, end: 800 }[el.dataset.syncSpot!]! + Number(/translate\((-?[\d.]+)px/.exec(el.style.transform)?.[1] ?? 0)
       el.getBoundingClientRect = () => ({ left: x, right: x + 2, top: 0, bottom: 20, width: 2, height: 20, x, y: 0 }) as DOMRect
     }
   }
