@@ -73,13 +73,13 @@ jobs:
           version: 12.8.1
       # zizmor flags caches in a release build. Only workflows on main can write the caches a tag
       # reads (no PR or pull_request_target job here saves one), so they hold main's own builds.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0 # zizmor: ignore[cache-poisoning]
         with:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
       # Caches made under a tag can't be read by later tags, so only restore here:
