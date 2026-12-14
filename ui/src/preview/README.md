@@ -35,7 +35,7 @@ A dark **Mock** button in the bottom-right corner (it is not part of the app). C
   organisation (`contoso`), so dev.azure.com is asked twice. data-pipeline is still refused after
   signing in (a 403), so the summary shows a failure that no sign-in fixes. Answer No to see a
   failed sign-in.
-- **Light / Dark**: flips the theme.
+- **Light / Dark / Midnight**: cycles through the themes.
 - **Toast / Error toast**: shows a sample notification.
 - **Hide toolbar**: hides it until the next reload.
 
@@ -73,7 +73,7 @@ Useful for bookmarks and for scripted screenshots. All of them are optional.
 | parameter | values |
 |-----------|--------|
 | `scenario` | `default`, `many`, `errors`, `clean`, `empty` |
-| `theme` | `light`, `dark` (remembered, like the in-app setting) |
+| `theme` | `light`, `dark`, `midnight` (remembered, like the in-app setting) |
 | `view` | `repo`, `settings` (default: dashboard) |
 | `repo` | repo name, e.g. `billing-service` (default: the first repo with a change list) |
 | `tab` | `history`, `branches` |
@@ -85,6 +85,7 @@ Useful for bookmarks and for scripted screenshots. All of them are optional.
 | `hooks` | `pass`, `fail`: Commit and Push run simulated hooks that print output for a few seconds, then pass or fail (also in the toolbar's Hooks menu). Try Stop while they run, or **Commit without hooks** after a failure |
 | `signin` | `expired`: Fetch all and Pull all need a sign-in (also in the toolbar's Sign-in menu) |
 | `update` | `available`: version 0.3.0 is out, so the update banner appears 5 seconds after load and Settings → Updates offers it (**Restart and update** shows Updating and then fails, as the preview installs nothing). `error`: the check fails (quiet at startup; Settings shows the error). `store`: the Microsoft Store build, with no banner and "Updates come from the Microsoft Store." in Settings. Without it, Gitr is up to date |
+| `drop` | A folder dragged onto the window: `over` (anywhere), `group` (over the first sidebar group), `rejected` (a folder with no git repository dropped, so the note says so) |
 | `history` | `slow`, `error`: the History tab stays loading, or fails to read the history |
 | `revert` | `conflict`: Revert in History stops on a conflict and the repo enters the Reverting state |
 | `chrome` | `0` hides the toolbar |

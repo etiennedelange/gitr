@@ -47,6 +47,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   reloadLayout()
+  // These tests are about the file lists; the stacked diff would repeat every file name.
+  useLayout.setState({ diffLayout: 'single' })
   useApp.setState({ busy: {}, summaries: {}, toasts: [] })
 })
 afterEach(() => {
@@ -144,5 +146,15 @@ describe('resizable panes', () => {
     reloadLayout()
     const s = useLayout.getState()
     expect([s.fileView, s.sidebar, s.historyList]).toEqual(['tree', undefined, undefined])
+  })
+
+  it('shows every file in one scroll by default, and remembers one file at a time', () => {
+    localStorage.clear()
+    reloadLayout()
+    expect(useLayout.getState().diffLayout).toBe('stack')
+    act(() => useLayout.getState().setDiffLayout('single'))
+    expect(saved().diffLayout).toBe('single')
+    reloadLayout()
+    expect(useLayout.getState().diffLayout).toBe('single')
   })
 })

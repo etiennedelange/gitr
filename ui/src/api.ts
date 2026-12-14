@@ -7,6 +7,7 @@ import type {
   CmdError,
   CommitDetails,
   Config,
+  FolderInfo,
   DiffSyntax,
   DiscardOutcome,
   Divergence,
@@ -44,6 +45,8 @@ export function setInvoke(fn: Invoke) {
 export const api = {
   getConfig: () => invoke<Config>('get_config'),
   saveConfig: (config: Config) => invoke<void>('save_config', { config }),
+  /** Whether a dropped path is a repository, a folder of them, or neither. */
+  inspectFolder: (path: string) => invoke<FolderInfo>('inspect_folder', { path }),
   setZoom: (zoom: number) => invoke<number>('set_zoom', { zoom }),
   openDevtools: () => invoke<boolean>('open_devtools'),
   devtoolsAvailable: () => invoke<boolean>('devtools_available'),

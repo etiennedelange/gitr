@@ -258,6 +258,41 @@ pub fn list_repos(state: State<'_, AppState>) -> Vec<RepoEntry> {
     state.repos()
 }
 
+/// What a folder dropped on the window holds, so the UI can add it or say why not.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum FolderInfo {
+    /// Not a folder (a file, or gone).
+    NotFolder,
+    /// A folder with no repositories in it, within the scan depth.
+    Empty,
+    /// The folder is a repository itself.
+    Repo,
+    /// A folder holding `count` repositories.
+    Repos { count: usize },
+}
+
+pub fn inspect(path: &Path, scan_depth: usize, excludes: &[String]) -> FolderInfo {
+    if !path.is_dir() {
+        return FolderInfo::NotFolder;
+    }
+    if gitr_core::discovery::is_repo(path) {
+        return FolderInfo::Repo;
+    }
+    match gitr_core::discovery::discover(path, scan_depth, excludes).len() {
+        0 => FolderInfo::Empty,
+        count => FolderInfo::Repos { count },
+    }
+}
+
+#[tauri::command]
+pub async fn inspect_folder(state: State<'_, AppState>, path: PathBuf) -> Res<FolderInfo> {
+    let config = state.config();
+    tokio::task::spawn_blocking(move || inspect(&path, config.scan_depth, &config.excludes))
+        .await
+        .map_err(|e| CmdError::msg(e.to_string()))
+}
+
 #[tauri::command]
 pub async fn rescan_repos(app: AppHandle, state: State<'_, AppState>) -> Res<Vec<RepoEntry>> {
     let config = state.config();
@@ -995,6 +1030,23 @@ pub async fn list_models(state: State<'_, AppState>) -> Res<Vec<ModelInfo>> {
 mod tests {
     use super::*;
     use gitr_core::GitRunner;
+
+    #[test]
+    fn inspect_tells_a_repo_a_folder_of_repos_an_empty_folder_and_a_file_apart() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        for p in ["repo/.git", "holder/a/.git", "holder/b/.git", "plain/docs"] {
+            std::fs::create_dir_all(root.join(p)).unwrap();
+        }
+        std::fs::write(root.join("note.txt"), "x").unwrap();
+        let ex: Vec<String> = Vec::new();
+        let kind = |p: &str| serde_json::to_value(inspect(&root.join(p), 3, &ex)).unwrap();
+        assert_eq!(kind("repo"), serde_json::json!({ "kind": "repo" }));
+        assert_eq!(kind("holder"), serde_json::json!({ "kind": "repos", "count": 2 }));
+        assert_eq!(kind("plain"), serde_json::json!({ "kind": "empty" }));
+        assert_eq!(kind("note.txt"), serde_json::json!({ "kind": "notFolder" }));
+        assert_eq!(kind("missing"), serde_json::json!({ "kind": "notFolder" }));
+    }
 
     #[test]
     fn sha_arg_accepts_only_commit_ids() {

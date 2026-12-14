@@ -92,6 +92,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_config,
             commands::save_config,
+            commands::inspect_folder,
             commands::set_zoom,
             commands::open_devtools,
             commands::open_logs_folder,

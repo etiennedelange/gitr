@@ -8,6 +8,9 @@ export interface RemoteInfo {
   repo: string
 }
 
+/** What a folder dropped on the window holds (`inspect_folder`). */
+export type FolderInfo = { kind: 'notFolder' } | { kind: 'empty' } | { kind: 'repo' } | { kind: 'repos'; count: number }
+
 export interface Group {
   id: string
   name: string

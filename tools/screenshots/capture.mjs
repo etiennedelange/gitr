@@ -33,7 +33,7 @@ const OUT = join(HERE, 'out')
 const W = 1400
 const H = 900
 
-const THEMES = ['light', 'dark']
+const THEMES = ['light', 'dark', 'midnight']
 
 // The shots README.md shows; only these are committed.
 const PUBLISHED = ['dashboard-light', 'repo-dark', 'history-light']
@@ -76,6 +76,9 @@ const SCENES = {
     hover: '[title="Find in diff (Ctrl+F)"]',
   },
   'first-run': { scenario: 'empty' },
+  // A folder dragged onto the window, and one with no repository dropped.
+  'drop-group': { scenario: 'default', drop: 'group' },
+  'drop-rejected': { scenario: 'default', drop: 'rejected' },
   // `wait` is not a preview parameter: the update check runs 5 s after startup.
   update: { scenario: 'default', update: 'available', wait: 5800 },
 }
@@ -87,6 +90,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500&displ
 const LOOK = {
   light: { glows: ['#9fb59a', '#8c9bd8'], base: '#e8eae3' },
   dark: { glows: ['#3d4a3c', '#3a4380'], base: '#101210' },
+  midnight: { glows: ['#2c3a66', '#4a3a80'], base: '#0b0e16' },
 }
 
 async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, hover, ...params }, out) {

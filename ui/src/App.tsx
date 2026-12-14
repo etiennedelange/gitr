@@ -12,6 +12,7 @@ import { Dashboard } from './components/Dashboard'
 import { RepoView } from './components/RepoView'
 import { Settings } from './components/Settings'
 import { Toasts } from './components/Toasts'
+import { DropZone } from './components/DropZone'
 import { GitBanner } from './components/GitBanner'
 import { UpdateBanner } from './components/UpdateBanner'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -146,6 +147,7 @@ export default function App() {
       </main>
       <WindowControls />
       <Toasts />
+      <DropZone />
       {switcher && <RepoSwitcher onClose={() => setSwitcher(false)} />}
     </div>
   )

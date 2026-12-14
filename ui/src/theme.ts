@@ -2,9 +2,17 @@ import { useSyncExternalStore } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
 /** "system" follows the Windows light/dark setting (which Windows can schedule). */
-export type ThemePref = 'system' | 'light' | 'dark'
+export type ThemePref = 'system' | 'light' | 'dark' | 'midnight'
+export type Theme = Exclude<ThemePref, 'system'>
 
 const KEY = 'theme'
+/** The dark theme last chosen, which the sidebar toggle and "Match Windows" use for dark. */
+const DARK_KEY = 'darkTheme'
+
+const THEMES: readonly Theme[] = ['light', 'dark', 'midnight']
+const isTheme = (t: unknown): t is Theme => THEMES.includes(t as Theme)
+/** Both dark themes tell Windows "dark", for the title bar and native menus. */
+export const isDark = (t: Theme) => t !== 'light'
 
 // Everything showing the theme (the sidebar toggle, the Settings select) re-renders through these.
 const listeners = new Set<() => void>()
@@ -19,14 +27,23 @@ const prefersDark = () => typeof window.matchMedia === 'function' && window.matc
 export function loadThemePref(): ThemePref {
   try {
     const t = localStorage.getItem(KEY)
-    return t === 'light' || t === 'dark' ? t : 'system'
+    return isTheme(t) ? t : 'system'
   } catch {
     return 'system'
   }
 }
 
-export function resolveTheme(pref: ThemePref): 'light' | 'dark' {
-  return pref === 'system' ? (prefersDark() ? 'dark' : 'light') : pref
+/** The dark theme to use when a dark one is wanted without naming which. */
+export function darkTheme(): Theme {
+  try {
+    return localStorage.getItem(DARK_KEY) === 'midnight' ? 'midnight' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+export function resolveTheme(pref: ThemePref): Theme {
+  return pref === 'system' ? (prefersDark() ? darkTheme() : 'light') : pref
 }
 
 /** Applies `pref` to the page and to the native title bar and menus (null = follow Windows). */
@@ -34,7 +51,7 @@ export function applyTheme(pref: ThemePref) {
   document.documentElement.dataset.theme = resolveTheme(pref)
   try {
     getCurrentWindow()
-      .setTheme(pref === 'system' ? null : pref)
+      .setTheme(pref === 'system' ? null : isDark(pref) ? 'dark' : 'light')
       .catch(() => {})
   } catch {
     // Not running inside Tauri (tests).
@@ -45,6 +62,7 @@ export function saveThemePref(pref: ThemePref) {
   try {
     if (pref === 'system') localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, pref)
+    if (pref === 'dark' || pref === 'midnight') localStorage.setItem(DARK_KEY, pref)
   } catch {
     // Storage unavailable: the choice still applies for this session.
   }
@@ -53,7 +71,7 @@ export function saveThemePref(pref: ThemePref) {
 }
 
 /** The chosen preference and the theme it shows now; follows changes from anywhere. */
-export function useTheme(): { pref: ThemePref; resolved: 'light' | 'dark' } {
+export function useTheme(): { pref: ThemePref; resolved: Theme } {
   const pref = useSyncExternalStore(subscribe, loadThemePref)
   const resolved = useSyncExternalStore(subscribe, () => resolveTheme(loadThemePref()))
   return { pref, resolved }

@@ -247,6 +247,80 @@
   --backdrop: rgb(10 9 8 / 0.5);
 }
 
+/* Midnight: cool navy slate, a periwinkle accent; the dark theme for those who like it blue. */
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg: #1a1f2b;
+  --rail: #151924;
+  --panel: #1e2431;
+  --raised: #232a38;
+  --field: #171c27;
+  --overlay: #283041;
+  --line: #2f3747;
+  --line-soft: #252c3a;
+  --line-strong: #3e4759;
+  --line-edge: #7a849a;
+  --ink: #e4e9f2;
+  --ink-2: #b9c1d0;
+  --ink-3: #98a2b5;
+  --hover: rgb(228 233 242 / 0.05);
+  --press: rgb(228 233 242 / 0.09);
+  --rail-hover: rgb(228 233 242 / 0.055);
+
+  --accent: #8b9cff;
+  --accent-hover: #a2b0ff;
+  --accent-ink: #10131c;
+  --accent-text: #a7b4ff;
+  --sel: #2a3354;
+  --sel-ink: #e3e8ff;
+  --text-sel: #3a4880;
+  --focus: #8b9cff;
+
+  --amber: #e5ad55;
+  --amber-ink: #edbd70;
+  --amber-soft: #3a3020;
+  --blue: #5ec2d6;
+  --blue-ink: #74cfe0;
+  --blue-soft: #18343c;
+  --green: #6cc08a;
+  --green-ink: #85cfa0;
+  --green-soft: #1b3428;
+  --red: #ec6f72;
+  --red-ink: #f38d8f;
+  --red-soft: #432430;
+  --violet: #c3a6ff;
+  --violet-ink: #d4bfff;
+  --violet-soft: #2c2645;
+  --red-on: #1b0a0c;
+
+  --add-bg: #1d3a2e;
+  --add-ln: #213a30;
+  --add-ink: #8fdcab;
+  --del-bg: #472330;
+  --del-ln: #4a2a34;
+  --del-ink: #f7a0a6;
+  --hunk-bg: #232c45;
+  --hunk-ink: #a9b6dc;
+  --code-bg: #121620;
+  --code-gutter: #181d28;
+  --empty-fill: 5%;
+  --code-head: #1a2030;
+
+  --syn-keyword: #9db0ff;
+  --syn-type: #62d0d6;
+  --syn-function: #e8bb6e;
+  --syn-string: #cbaeff;
+  --syn-number: #f497c4;
+  --syn-comment: #98a2b5;
+  --syn-meta: #d0a2df;
+
+  --shadow-sheet: 0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 20px -8px rgb(0 0 0 / 0.55);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 8px 20px -8px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -10px rgb(0 0 0 / 0.65);
+  --backdrop: rgb(6 8 14 / 0.55);
+}
+
 /* ---------------------------------------------------------------- base */
 * {
   box-sizing: border-box;
@@ -1094,7 +1168,7 @@ body.resizing-y * {
   display: flex;
   width: 100%;
   height: var(--row);
-  margin-top: var(--s6);
+  margin-top: var(--s1);
   padding: 0 var(--s4) 0 var(--s2);
   justify-content: flex-start;
   gap: var(--s3);
@@ -1104,6 +1178,13 @@ body.resizing-y * {
   color: var(--ink-2);
   font-size: var(--fs-sm);
   font-weight: 600;
+}
+/* Collapsed groups sit close together; an open group's repositories get room after them. */
+.group:first-child > .group-head {
+  margin-top: var(--s3);
+}
+.group:has(> .repo-item) + .group > .group-head {
+  margin-top: var(--s4);
 }
 .group-head:hover:not(:disabled) {
   background: none;
@@ -2960,6 +3041,100 @@ button.ai.generating .ico {
 .diff-body.halves {
   overflow-x: hidden;
 }
+/* All files in one scroll: each file a card with a head that stays on top while its diff is in view. */
+.stack-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.stack-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s4) var(--s4) 0;
+  background: var(--bg);
+}
+.stack-body:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.stack-group {
+  margin: var(--s1) var(--s2) var(--s3);
+  color: var(--ink-3);
+  font: 600 var(--fs-xs) / 1.3 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+.stack-group:not(:first-child) {
+  margin-top: var(--s5);
+}
+.stack-card {
+  margin-bottom: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--code-bg);
+  box-shadow: var(--shadow-card);
+  /* Clips the code to the rounded corners without becoming a scroll container (the head stays sticky). */
+  overflow: clip;
+}
+.stack-card.active {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
+    var(--shadow-card);
+}
+.stack-card-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  height: 36px;
+  padding: 0 var(--s3) 0 var(--s2);
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+  background: var(--code-head);
+}
+.stack-card.folded .stack-card-head {
+  border-bottom: 0;
+  border-radius: calc(var(--r-lg) - 1px);
+}
+.stack-card-head button.fold {
+  width: var(--ctl-xs);
+  height: var(--ctl-xs);
+  color: var(--ink-3);
+}
+.stack-card-body {
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: var(--fs-xs);
+}
+.stack-card-body.halves {
+  overflow-x: hidden;
+}
+.stack-card .hunk {
+  margin-bottom: 0;
+}
+.stack-card .split-scroll {
+  margin-top: 0;
+}
+.stack-card .empty {
+  padding: var(--s5);
+}
+.stack-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+}
+/* Room after the last card, so every card's head can scroll to the top of the pane. */
+.stack-end {
+  height: 40vh;
+}
 .diff-zoom-level {
   flex: none;
   padding: 0 var(--s3);
@@ -4739,4 +4914,64 @@ dialog::backdrop {
   .diff.spotlight .hunk tr .code {
     transition: none;
   }
+}
+
+/* ---------------------------------------------------------------- drag and drop */
+/* A folder dragged over the window: the whole window is the target, a sidebar group a narrower one. */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: var(--s7);
+  background: color-mix(in oklab, var(--backdrop) 60%, transparent);
+  pointer-events: none;
+  animation: appear var(--t) var(--ease);
+}
+.drop-overlay.rejected {
+  background: var(--backdrop);
+  pointer-events: auto;
+}
+.drop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  width: min(420px, 100%);
+  padding: var(--s7) var(--s7) var(--s6);
+  border: 2px dashed color-mix(in oklab, var(--accent) 70%, transparent);
+  border-radius: var(--r-sheet);
+  background: var(--overlay);
+  box-shadow: var(--shadow-float);
+  text-align: center;
+}
+.drop-overlay.rejected .drop-card {
+  border: 1px solid var(--line);
+}
+.drop-card .empty-title {
+  font-size: var(--fs-md);
+}
+.drop-card .muted {
+  line-height: 1.5;
+}
+.drop-card button {
+  margin-top: var(--s4);
+  min-width: 96px;
+}
+.drop-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--s2);
+  stroke-width: 1.5;
+  color: var(--accent-text);
+}
+.drop-overlay.rejected .drop-icon {
+  color: var(--amber-ink);
+}
+.group.drop-target {
+  border-radius: var(--r);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
 }

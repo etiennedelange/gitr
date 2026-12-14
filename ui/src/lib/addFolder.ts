@@ -47,10 +47,11 @@ export function useAddFolder() {
   const rescan = useRescan()
   const [pending, setPending] = useState(false)
 
-  const add = async (groupId?: string) => {
+  /** Adds `given`, or a folder the user picks, as a new group or to the group `groupId`. */
+  const add = async (groupId?: string, given?: string) => {
     const saved = qc.getQueryData<Config>(['config'])
     if (!saved || pending) return
-    const dir = await pickFolder()
+    const dir = given ?? (await pickFolder())
     if (!dir) return
     const { toast } = useApp.getState()
     const clash = overlapping(saved.groups, dir)

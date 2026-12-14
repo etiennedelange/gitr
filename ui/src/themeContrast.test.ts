@@ -55,6 +55,21 @@ describe('dark theme', () => {
   })
 })
 
+describe('midnight theme', () => {
+  const t = tokens(":root[data-theme='midnight']")
+
+  it('meets WCAG AA contrast for every text and shape colour on the surfaces it sits on', () => {
+    const failures = PAIRS.flatMap(([fgs, bgs, min]) =>
+      fgs.flatMap((fg) => bgs.map((bg) => ({ fg, bg, ratio: contrast(t[fg], t[bg]), min }))),
+    ).filter((p) => !(p.ratio >= p.min))
+    expect(failures.map((f) => `${f.fg} on ${f.bg}: ${f.ratio.toFixed(2)} < ${f.min}`)).toEqual([])
+  })
+
+  it('keeps large surfaces well off black, for OLED screens', () => {
+    for (const s of ['bg', 'rail', 'panel', 'field']) expect(luminance(t[s]), s).toBeGreaterThan(luminance('#1c1c1c') * 0.8)
+  })
+})
+
 describe('light theme', () => {
   const t = tokens(":root[data-theme='light']")
 

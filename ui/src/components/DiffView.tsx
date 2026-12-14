@@ -12,7 +12,8 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronUp, Search, WrapText, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, Layers, Search, WrapText, X } from 'lucide-react'
+import { useLayout } from '../layout'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { api, errorMessage } from '../api'
 import { dirName, fileName, toSplitRows } from '../lib/git'
@@ -23,20 +24,20 @@ import { plainInput } from '../lib/inputProps'
 import { useDiffSpotlight } from '../experiments'
 import { createWheelZoomAccumulator, DEFAULT_ZOOM, stepZoom, ZOOM_PRESETS } from '../lib/zoom'
 
-type Mode = 'unified' | 'split'
+export type Mode = 'unified' | 'split'
 /** Only the changed hunks, or the whole file with its changes inline. */
-type Extent = 'hunks' | 'full'
+export type Extent = 'hunks' | 'full'
 
-const SPLIT_MIN_WIDTH = 560
+export const SPLIT_MIN_WIDTH = 560
 /** A diff with more rows than this draws only the rows in view: a whole file can have thousands,
  * and drawing them all took long enough to hold up its colours and every zoom step. */
 export const VIRTUAL_MIN_ROWS = 400
 /** A code line's height at the default font size (13px × 1.6); rows are measured once drawn. */
-const ROW_H = 21
+export const ROW_H = 21
 
 const sign = { context: ' ', add: '+', remove: '-', nonewline: '\\' } as const
 
-function loadMode(): Mode {
+export function loadMode(): Mode {
   try {
     return localStorage.getItem('diffMode') === 'split' ? 'split' : 'unified'
   } catch {
@@ -45,7 +46,7 @@ function loadMode(): Mode {
 }
 
 /** Long lines run off to the right (scroll) unless the user turned wrapping on. */
-function loadWrap(): boolean {
+export function loadWrap(): boolean {
   try {
     return localStorage.getItem('diffWrap') === 'on'
   } catch {
@@ -53,7 +54,7 @@ function loadWrap(): boolean {
   }
 }
 
-function loadExtent(): Extent {
+export function loadExtent(): Extent {
   try {
     return localStorage.getItem('diffExtent') === 'full' ? 'full' : 'hunks'
   } catch {
@@ -61,7 +62,7 @@ function loadExtent(): Extent {
   }
 }
 
-function remember(key: string, value: string) {
+export function remember(key: string, value: string) {
   try {
     localStorage.setItem(key, value)
   } catch {
@@ -82,7 +83,7 @@ function loadTextZoom(): number {
  * Ctrl + wheel and Ctrl +/−/0 over the diff size its text alone, one zoom preset per step,
  * remembered across diffs. The app-wide zoom leaves wheel events inside `data-own-zoom` to this.
  */
-function useTextZoom(root: RefObject<HTMLDivElement | null>) {
+export function useTextZoom(root: RefObject<HTMLDivElement | null>) {
   const [zoom, setZoom] = useState(loadTextZoom)
   const first = useRef(true)
   useEffect(() => {
@@ -257,110 +258,38 @@ export function DiffView({ repo, source, note, conflicted }: { repo: string; sou
         </span>
         {note && <span className="diff-note">{note}</span>}
         <div className="spacer" />
-        <button
-          className="icon"
-          title="Find in diff (Ctrl+F)"
-          aria-label="Find in diff"
-          aria-keyshortcuts="Control+F"
-          aria-pressed={find.open}
-          onClick={() => (find.open ? closeFind() : openFind())}
-        >
-          <Search className="ico" aria-hidden />
-        </button>
-        <button
-          className="icon"
-          title={wrap ? 'Long lines wrap. Click to scroll sideways instead.' : 'Long lines scroll sideways. Click to wrap them.'}
-          aria-label="Wrap long lines"
-          aria-pressed={wrap}
-          onClick={toggleWrap}
-        >
-          <WrapText className="ico" aria-hidden />
-        </button>
-        {text.zoom !== DEFAULT_ZOOM && (
-          <button className="diff-zoom-level" title="Diff text size (Ctrl + scroll). Click to reset." onClick={text.reset}>
-            {text.zoom}%
-          </button>
-        )}
-        <div className="segmented" role="group" aria-label="Diff extent">
-          <button className={full ? '' : 'on'} aria-pressed={!full} onClick={() => changeExtent('hunks')}>
-            Hunks
-          </button>
-          <button className={full ? 'on' : ''} aria-pressed={full} onClick={() => changeExtent('full')}>
-            Full file
-          </button>
-        </div>
-        <div className="segmented" role="group" aria-label="Diff layout">
-          <button className={shown === 'unified' ? 'on' : ''} onClick={() => changeMode('unified')}>
-            Unified
-          </button>
-          <button
-            className={shown === 'split' ? 'on' : ''}
-            disabled={narrow}
-            title={narrow ? 'Too narrow for a side-by-side diff' : undefined}
-            onClick={() => changeMode('split')}
-          >
-            Split
-          </button>
-        </div>
+        <DiffControls
+          findOpen={find.open}
+          onFind={() => (find.open ? closeFind() : openFind())}
+          wrap={wrap}
+          onWrap={toggleWrap}
+          zoom={text.zoom}
+          onZoomReset={text.reset}
+          extent={extent}
+          onExtent={changeExtent}
+          mode={shown}
+          narrow={narrow}
+          onMode={changeMode}
+        />
       </div>
       {find.open && (
-        <div className="diff-find" role="search">
-          <span className="search-field">
-            <Search className="ico" aria-hidden />
-            <input
-              {...plainInput}
-              ref={findInput}
-              placeholder="Find in diff…"
-              aria-label="Find in diff"
-              value={find.query}
-              onChange={(e) => {
-                setFind({ ...find, query: e.target.value })
-                setCurrent(0)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  step(e.shiftKey ? -1 : 1)
-                } else if (e.key === 'Escape') {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  closeFind()
-                }
-              }}
-            />
-          </span>
-          <button
-            className={find.caseSensitive ? 'find-case on' : 'find-case'}
-            title="Match case"
-            aria-label="Match case"
-            aria-pressed={find.caseSensitive}
-            onClick={() => {
-              setFind({ ...find, caseSensitive: !find.caseSensitive })
-              setCurrent(0)
-            }}
-          >
-            Aa
-          </button>
-          <span className="find-count" role="status" aria-live="polite">
-            {find.query && (count ? `${current + 1} of ${count >= MAX_MATCHES ? `${MAX_MATCHES}+` : count}` : 'No results')}
-          </span>
-          <button
-            className="icon small"
-            title="Previous (Shift+Enter)"
-            aria-label="Previous match"
-            disabled={!count}
-            onClick={() => step(-1)}
-          >
-            <ChevronUp className="ico" aria-hidden />
-          </button>
-          <button className="icon small" title="Next (Enter)" aria-label="Next match" disabled={!count} onClick={() => step(1)}>
-            <ChevronDown className="ico" aria-hidden />
-          </button>
-          <div className="spacer" />
-          <button className="icon small" title="Close (Esc)" aria-label="Close find" onClick={closeFind}>
-            <X className="ico" aria-hidden />
-          </button>
-        </div>
+        <FindBar
+          input={findInput}
+          query={find.query}
+          caseSensitive={find.caseSensitive}
+          onQuery={(query) => {
+            setFind({ ...find, query })
+            setCurrent(0)
+          }}
+          onCase={() => {
+            setFind({ ...find, caseSensitive: !find.caseSensitive })
+            setCurrent(0)
+          }}
+          current={current}
+          count={count}
+          onStep={step}
+          onClose={closeFind}
+        />
       )}
       <div className="diff-frame">
         <div
@@ -411,6 +340,154 @@ export function DiffView({ repo, source, note, conflicted }: { repo: string; sou
         </div>
         {hasLines && <div className="diff-ruler" ref={setRulerHost} data-testid="diff-ruler" />}
       </div>
+    </div>
+  )
+}
+
+/** The diff's tools: find, wrap, text size, Hunks / Full file, Unified / Split, and all files / one file. */
+export function DiffControls(p: {
+  findOpen: boolean
+  onFind: () => void
+  wrap: boolean
+  onWrap: () => void
+  zoom: number
+  onZoomReset: () => void
+  extent: Extent
+  onExtent: (e: Extent) => void
+  mode: Mode
+  narrow: boolean
+  onMode: (m: Mode) => void
+}) {
+  const full = p.extent === 'full'
+  const stacked = useLayout((s) => s.diffLayout) === 'stack'
+  const setDiffLayout = useLayout((s) => s.setDiffLayout)
+  return (
+    <>
+      <button
+        className="icon"
+        title="Find in diff (Ctrl+F)"
+        aria-label="Find in diff"
+        aria-keyshortcuts="Control+F"
+        aria-pressed={p.findOpen}
+        onClick={p.onFind}
+      >
+        <Search className="ico" aria-hidden />
+      </button>
+      <button
+        className="icon"
+        title={p.wrap ? 'Long lines wrap. Click to scroll sideways instead.' : 'Long lines scroll sideways. Click to wrap them.'}
+        aria-label="Wrap long lines"
+        aria-pressed={p.wrap}
+        onClick={p.onWrap}
+      >
+        <WrapText className="ico" aria-hidden />
+      </button>
+      <button
+        className="icon"
+        title={
+          stacked
+            ? 'All files in one scroll. Click to show one file at a time.'
+            : 'One file at a time. Click to show all files in one scroll.'
+        }
+        aria-label="Show all files in one scroll"
+        aria-pressed={stacked}
+        onClick={() => setDiffLayout(stacked ? 'single' : 'stack')}
+      >
+        <Layers className="ico" aria-hidden />
+      </button>
+      {p.zoom !== DEFAULT_ZOOM && (
+        <button className="diff-zoom-level" title="Diff text size (Ctrl + scroll). Click to reset." onClick={p.onZoomReset}>
+          {p.zoom}%
+        </button>
+      )}
+      <div className="segmented" role="group" aria-label="Diff extent">
+        <button className={full ? '' : 'on'} aria-pressed={!full} onClick={() => p.onExtent('hunks')}>
+          Hunks
+        </button>
+        <button className={full ? 'on' : ''} aria-pressed={full} onClick={() => p.onExtent('full')}>
+          Full file
+        </button>
+      </div>
+      <div className="segmented" role="group" aria-label="Diff layout">
+        <button className={p.mode === 'unified' ? 'on' : ''} onClick={() => p.onMode('unified')}>
+          Unified
+        </button>
+        <button
+          className={p.mode === 'split' ? 'on' : ''}
+          disabled={p.narrow}
+          title={p.narrow ? 'Too narrow for a side-by-side diff' : undefined}
+          onClick={() => p.onMode('split')}
+        >
+          Split
+        </button>
+      </div>
+    </>
+  )
+}
+
+/** The find bar under the diff's head: Enter and Shift+Enter step through, Esc closes. */
+export function FindBar(p: {
+  input: RefObject<HTMLInputElement | null>
+  query: string
+  caseSensitive: boolean
+  onQuery: (q: string) => void
+  onCase: () => void
+  current: number
+  count: number
+  onStep: (d: number) => void
+  onClose: () => void
+}) {
+  return (
+    <div className="diff-find" role="search">
+      <span className="search-field">
+        <Search className="ico" aria-hidden />
+        <input
+          {...plainInput}
+          ref={p.input}
+          placeholder="Find in diff…"
+          aria-label="Find in diff"
+          value={p.query}
+          onChange={(e) => p.onQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              p.onStep(e.shiftKey ? -1 : 1)
+            } else if (e.key === 'Escape') {
+              e.preventDefault()
+              e.stopPropagation()
+              p.onClose()
+            }
+          }}
+        />
+      </span>
+      <button
+        className={p.caseSensitive ? 'find-case on' : 'find-case'}
+        title="Match case"
+        aria-label="Match case"
+        aria-pressed={p.caseSensitive}
+        onClick={p.onCase}
+      >
+        Aa
+      </button>
+      <span className="find-count" role="status" aria-live="polite">
+        {p.query && (p.count ? `${p.current + 1} of ${p.count >= MAX_MATCHES ? `${MAX_MATCHES}+` : p.count}` : 'No results')}
+      </span>
+      <button
+        className="icon small"
+        title="Previous (Shift+Enter)"
+        aria-label="Previous match"
+        disabled={!p.count}
+        onClick={() => p.onStep(-1)}
+      >
+        <ChevronUp className="ico" aria-hidden />
+      </button>
+      <button className="icon small" title="Next (Enter)" aria-label="Next match" disabled={!p.count} onClick={() => p.onStep(1)}>
+        <ChevronDown className="ico" aria-hidden />
+      </button>
+      <div className="spacer" />
+      <button className="icon small" title="Close (Esc)" aria-label="Close find" onClick={p.onClose}>
+        <X className="ico" aria-hidden />
+      </button>
     </div>
   )
 }
@@ -548,7 +625,7 @@ export function widestLine(diff: FileDiff): string {
  * standing in for the rest; a hidden row holding the widest line and the largest line numbers
  * keeps the columns as wide as if every row were drawn.
  */
-function Rows({
+export function Rows({
   diff,
   mode,
   wrap,
@@ -559,6 +636,7 @@ function Rows({
   find,
   onCount,
   rulerHost,
+  flat = false,
 }: {
   diff: FileDiff
   mode: Mode
@@ -573,6 +651,8 @@ function Rows({
   onCount: (n: number) => void
   /** Where to draw the overview strip, or null when there is none. */
   rulerHost: HTMLDivElement | null
+  /** Draw every row: the diff is one of several in a shared scrolling pane. */
+  flat?: boolean
 }) {
   const items = useMemo(() => diffItems(diff, mode, header), [diff, mode, header])
   const query = find?.query ?? ''
@@ -588,7 +668,8 @@ function Rows({
     return by
   }, [matches, current])
   useEffect(() => onCount(matches.length), [matches, onCount])
-  const virtual = items.length > VIRTUAL_MIN_ROWS
+  const virtual = !flat && items.length > VIRTUAL_MIN_ROWS
+  const table = useRef<HTMLTableElement>(null)
   const rowH = (ROW_H * zoom) / 100
   const rows = useVirtualizer({
     count: items.length,
@@ -610,7 +691,7 @@ function Rows({
     const m = matches[current]
     if (!m) return
     if (virtual) rows.scrollToIndex(m.item, { align: 'center' })
-    else body.current?.querySelector(`tr[data-index="${m.item}"]`)?.scrollIntoView?.({ block: 'center' })
+    else table.current?.querySelector(`tr[data-index="${m.item}"]`)?.scrollIntoView?.({ block: 'center' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matches, current])
   const cols = mode === 'unified' ? 3 : 4
@@ -669,7 +750,6 @@ function Rows({
 
   // Split without wrapping: each half has its own sideways scrollbar; the two move together.
   const scroll = mode === 'split' && !wrap
-  const table = useRef<HTMLTableElement>(null)
   const bars = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
   const sideCols = useMemo(() => (scroll ? sideWidths(diff) : [0, 0]), [diff, scroll])
   useSideScroll(scroll, table, bars, body)

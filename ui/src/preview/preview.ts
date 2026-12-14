@@ -137,6 +137,9 @@ function handle(cmd: string, args: unknown): unknown {
         gitPath: null,
         divergedStrategy: 'rebase',
       }
+    case 'inspect_folder':
+      // Names decide: a file, a folder with no repository, or a folder of three.
+      return /\.\w+$/.test(path) ? { kind: 'notFolder' } : /downloads/i.test(path) ? { kind: 'empty' } : { kind: 'repos', count: 3 }
     case 'list_repos':
     case 'rescan_repos':
       return scenario.repos
@@ -427,8 +430,9 @@ function updateCheck() {
 //   git=missing|old (git banner)   toast=non-fast-forward|lock|dubious-ownership|auth (error toast)
 //   hooks=pass|fail (simulated commit and push hooks)   signin=expired (batches need a sign-in)
 //   update=available|error|store (update banner and Settings → Updates)
+//   drop=over|group|rejected (a folder dragged onto the window)
 const theme = params.get('theme')
-if (theme === 'light' || theme === 'dark') localStorage.setItem('theme', theme)
+if (theme === 'light' || theme === 'dark' || theme === 'midnight') localStorage.setItem('theme', theme)
 
 await import('../main')
 
@@ -453,6 +457,21 @@ if (view === 'repo') {
       ta.dispatchEvent(new Event('input', { bubbles: true }))
     }
   }, 400)
+}
+
+// A folder dragged onto the window: `over` (anywhere), `group` (over the first sidebar group),
+// `rejected` (a folder with no repository dropped).
+const drop = params.get('drop')
+if (drop) {
+  const { emit } = await import('@tauri-apps/api/event')
+  setTimeout(() => {
+    const head = document.querySelector('.group-head')?.getBoundingClientRect()
+    const scale = window.devicePixelRatio || 1
+    const position =
+      drop === 'group' && head ? { x: (head.left + 20) * scale, y: (head.top + 10) * scale } : { x: 900 * scale, y: 400 * scale }
+    if (drop === 'rejected') void emit('tauri://drag-drop', { paths: ['C:/Users/me/Downloads'], position })
+    else void emit('tauri://drag-over', { paths: ['D:/Repos/Clients'], position })
+  }, 500)
 }
 
 const toastKind = params.get('toast')

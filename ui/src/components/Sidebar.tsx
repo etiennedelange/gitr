@@ -10,7 +10,7 @@ import { needsAttention, railBranch, statusClass } from '../lib/git'
 import { useAddFolder } from '../lib/addFolder'
 import { groupMenu } from '../lib/menus'
 import { showMenu } from '../nativeMenu'
-import { saveThemePref, useTheme } from '../theme'
+import { darkTheme, isDark, saveThemePref, useTheme } from '../theme'
 import { usePins } from '../pins'
 import type { RepoEntry, RepoSummary } from '../types'
 
@@ -239,9 +239,10 @@ function SpokenCounts({ summary: s }: { summary: RepoSummary | undefined }) {
   )
 }
 
-/** Flips between light and dark in one click; Settings → Appearance can follow Windows instead. */
+/** Flips between light and the last dark theme chosen (Dark or Midnight) in one click; Settings →
+ * Appearance picks the dark theme, or follows Windows. */
 function ThemeToggle() {
-  const next = useTheme().resolved === 'dark' ? 'light' : 'dark'
+  const next = isDark(useTheme().resolved) ? 'light' : darkTheme()
   const label = `Switch to ${next} theme`
   return (
     <button className="icon theme-toggle" title={label} aria-label={label} onClick={() => saveThemePref(next)}>
