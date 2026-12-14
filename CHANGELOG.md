@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-14
+
 ### Added
 - **Every changed file in one scroll.** The diff pane now shows all changed files one after another, each as a card with its own heading (status, path, lines added and removed) that stays in view while you read it. Clicking a file in the list jumps to its card, and scrolling selects the file you're reading. Hide a card with its arrow; very large diffs wait behind a Show diff button. Find in diff (Ctrl+F) searches every file and steps from one to the next. It works on the History tab too. The new layers button in the diff's toolbar goes back to one file at a time.
 - **Drag a folder in to add it.** Drop a repository, or the folder you keep your clones in, anywhere on the window to add it as a group, or on a group in the sidebar to add it there. A folder with no git repository in it is turned away with a note saying so.
