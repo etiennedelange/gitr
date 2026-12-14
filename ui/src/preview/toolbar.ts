@@ -48,9 +48,13 @@ export function mountToolbar(scenarios: Scenario[], current: Scenario) {
     b.onclick = act
     return b
   }
-  const themeText = () => (resolveTheme(loadThemePref()) === 'dark' ? 'Dark' : 'Light')
+  const order = ['light', 'dark', 'midnight'] as const
+  const themeText = () => {
+    const t = resolveTheme(loadThemePref())
+    return t[0].toUpperCase() + t.slice(1)
+  }
   const theme = button(themeText(), () => {
-    saveThemePref(resolveTheme(loadThemePref()) === 'dark' ? 'light' : 'dark')
+    saveThemePref(order[(order.indexOf(resolveTheme(loadThemePref())) + 1) % order.length])
     theme.textContent = themeText()
   })
   const info = button('Toast', () => useApp.getState().toast('info', 'Committed a41f9c2 and pushed'))

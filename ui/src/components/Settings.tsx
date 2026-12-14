@@ -665,6 +665,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                           ['system', 'Match Windows'],
                           ['light', 'Light'],
                           ['dark', 'Dark'],
+                          ['midnight', 'Midnight'],
                         ] as [ThemePref, string][]
                       ).map(([value, label]) => (
                         <button

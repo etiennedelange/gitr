@@ -98,4 +98,20 @@ describe('light/dark toggle in the sidebar', () => {
     expect(localStorage.getItem('theme')).toBeNull()
     expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeTruthy()
   })
+
+  it('Midnight tells Windows dark, and the toggle returns to it from light', async () => {
+    renderApp(true)
+    const theme = await screen.findByRole('group', { name: 'Theme' })
+    act(() => void fireEvent.click(within(theme).getByRole('button', { name: 'Midnight' })))
+    expect(document.documentElement.dataset.theme).toBe('midnight')
+    expect(setTheme).toHaveBeenLastCalledWith('dark')
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+    expect(document.documentElement.dataset.theme).toBe('light')
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to midnight theme' }))
+    expect(document.documentElement.dataset.theme).toBe('midnight')
+    // Following Windows, a dark Windows shows the dark theme chosen last.
+    systemDark(true)
+    act(() => void fireEvent.click(within(theme).getByRole('button', { name: 'Match Windows' })))
+    expect(document.documentElement.dataset.theme).toBe('midnight')
+  })
 })

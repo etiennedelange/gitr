@@ -14,6 +14,7 @@ import { commitMenu } from '../lib/menus'
 import { copyText, showMenu } from '../nativeMenu'
 import type { CommitDetails, CommitFile, LogEntry, RefLabel, RemoteInfo, ResetMode } from '../types'
 import { DiffView } from './DiffView'
+import { DiffStack, type StackEntry } from './DiffStack'
 import { ResetDialog } from './ResetDialog'
 import { FileViewToggle } from './FileViewToggle'
 import { Splitter } from './Splitter'
@@ -416,6 +417,27 @@ function CommitPane({
   const activeRow = useMemo(() => (file ? rows.findIndex((r) => r.kind === 'file' && r.file === file) : -1), [rows, file])
   const fileWindow = useRowWindow(rows.length, filesRef, activeRow, 0)
 
+  // Every file for the stacked diff, in the order the list shows them, folders open.
+  const stacked = useLayout((s) => s.diffLayout) === 'stack'
+  const stackEntries = useMemo(
+    (): StackEntry[] =>
+      !stacked
+        ? []
+        : (fileView === 'tree' ? treeRows(buildTree(files), new Set<string>()) : listRows(files)).flatMap((r) =>
+            r.kind === 'file'
+              ? [
+                  {
+                    key: r.file.path,
+                    source: { kind: 'commit' as const, sha: c.sha, path: r.file.path, origPath: r.file.origPath },
+                    status: letterStatus(r.file.status.charAt(0) || 'M'),
+                    lines: r.file.binary ? null : { added: r.file.added, removed: r.file.removed },
+                  },
+                ]
+              : [],
+          ),
+    [stacked, files, fileView, c.sha],
+  )
+
   const onFilesKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       const next = shown[Math.max(0, Math.min(shown.length - 1, fi + (e.key === 'ArrowDown' ? 1 : -1)))]
@@ -525,7 +547,15 @@ function CommitPane({
         onReset={() => setPane('historyFiles', undefined)}
       />
       <div className="commit-diff">
-        {file ? (
+        {stacked && stackEntries.length > 0 ? (
+          <DiffStack
+            repo={path}
+            entries={stackEntries}
+            selected={file?.path ?? null}
+            onSelect={setSelPath}
+            note={!c.parents.length ? 'root commit' : undefined}
+          />
+        ) : file ? (
           <DiffView
             key={file.path}
             repo={path}

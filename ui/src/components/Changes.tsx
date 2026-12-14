@@ -8,6 +8,7 @@ import { useApp } from '../store'
 import { dirName, fileName, fileStatus, splitChanges } from '../lib/git'
 import type { FileEntry } from '../types'
 import { DiffView } from './DiffView'
+import { DiffStack, type StackEntry } from './DiffStack'
 import { CommitBox } from './CommitBox'
 import { fileMenu } from '../lib/menus'
 import { copyText, showMenu } from '../nativeMenu'
@@ -170,6 +171,29 @@ export function Changes({ path }: { path: string }) {
       confirmDiscard([list[i]])
     }
   }
+
+  // Every file for the stacked diff, in the order the lists show them, folders open.
+  const stacked = layout.diffLayout === 'stack'
+  const stackEntries = useMemo((): StackEntry[] => {
+    if (!stacked) return []
+    const both = unstaged.length > 0 && staged.length > 0
+    const of = (list: FileEntry[], isStaged: boolean): StackEntry[] =>
+      rowsOf(list, '', fileView, new Set()).flatMap((r) => {
+        if (r.kind !== 'file') return []
+        const f = r.file
+        const key = (isStaged ? 's:' : 'u:') + f.path
+        return [
+          {
+            key,
+            source: { kind: 'worktree', path: f.path, origPath: f.origPath, staged: isStaged, untracked: f.untracked },
+            status: fileStatus(f, isStaged),
+            lines: lineCount.get(key) ?? null,
+            group: both ? (isStaged ? 'Staged' : 'Unstaged') : undefined,
+          } satisfies StackEntry,
+        ]
+      })
+    return [...of(unstaged, false), ...of(staged, true)]
+  }, [stacked, unstaged, staged, fileView, lineCount])
 
   const split = layout.changesSplit
   const sectionStyle = (isStaged: boolean): CSSProperties | undefined =>
@@ -389,7 +413,14 @@ export function Changes({ path }: { path: string }) {
             </button>
           </div>
         )}
-        {current ? (
+        {stacked && stackEntries.length > 0 ? (
+          <DiffStack
+            repo={path}
+            entries={stackEntries}
+            selected={current ? (current.staged ? 's:' : 'u:') + current.path : null}
+            onSelect={(key) => setSel({ path: key.slice(2), staged: key.startsWith('s:') })}
+          />
+        ) : current ? (
           <DiffView
             key={`${current.staged ? 's' : 'u'}:${current.path}`}
             repo={path}
