@@ -101,7 +101,8 @@ pub async fn check_update(app: AppHandle) -> Result<UpdateCheck, CmdError> {
 }
 
 /// Downloads the update, waits for running git writes, then runs the installer. On Windows the
-/// installer runs in passive mode, this process exits, and the installer restarts Gitr.
+/// installer runs in quiet mode (no window: Gitr installs per user, so it needs no elevation),
+/// this process exits, and the installer restarts Gitr (the updater passes it `/R`).
 #[tauri::command]
 pub async fn install_update(app: AppHandle, ops: State<'_, RepoOps>, state: State<'_, AppState>) -> Result<(), CmdError> {
     if packaged() {

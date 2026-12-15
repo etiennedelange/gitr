@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Remove folders and groups from the main view.** Right-click a group in the sidebar or on the dashboard, or use the … button that appears when you point at it, to remove one of its folders or the whole group. Gitr asks first, says how many repositories stop being listed, and deletes nothing from disk. Settings isn't needed any more.
+
+### Changed
+- **Silent updates.** Restart and update no longer shows an installer window: Gitr closes, updates in the background and opens again on the new version a few seconds later. This takes effect from the update after this one, since each version installs its successor its own way.
+
+### Fixed
+- **The stacked diff's file headers.** A header stuck at the top of the pane floated a little below it, with code showing through the gap; it now sits flush at the top. The selected file is marked by a filled header with the accent bar, like the selected row in the file list, instead of a thin outline that looked like a leftover focus ring.
+
 ## [0.2.16] - 2026-12-14
 
 ### Added
