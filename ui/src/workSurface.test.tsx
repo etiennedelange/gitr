@@ -272,8 +272,12 @@ describe('dashboard', () => {
     )
     expect(order()).toEqual(['beta', 'alpha', 'zeta'])
     // Choosing a sort sorts again.
-    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'name' } })
-    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'status' } })
+    const pick = (name: string) => {
+      fireEvent.click(screen.getByRole('combobox', { name: 'Sort by' }))
+      fireEvent.click(screen.getByRole('option', { name }))
+    }
+    pick('Sort by name')
+    pick('Sort by status')
     expect(order()).toEqual(['alpha', 'beta', 'zeta'])
   })
 

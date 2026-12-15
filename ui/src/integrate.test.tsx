@@ -246,9 +246,11 @@ describe('Continue in the banner', () => {
 describe('Settings', () => {
   it('has the diverged-branches choice, saved with Save (fact 2)', async () => {
     wrap(<Settings />)
-    const select = (await screen.findByLabelText(/^When branches have diverged/)) as HTMLSelectElement
-    expect(select.value).toBe('rebase')
-    fireEvent.change(select, { target: { value: 'merge' } })
+    const select = await screen.findByRole('combobox', { name: /^When branches have diverged/ })
+    expect(select).toHaveTextContent('Rebase my commits onto the remote')
+    fireEvent.click(select)
+    fireEvent.click(screen.getByRole('option', { name: 'Merge the remote into my branch' }))
+    expect(select).toHaveTextContent('Merge the remote into my branch')
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
     expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ divergedStrategy: 'merge' }))
   })

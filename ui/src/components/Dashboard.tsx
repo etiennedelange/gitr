@@ -28,6 +28,7 @@ import { BranchName, CountChips, Divergence, StatusMark } from './Marks'
 import { useLayout, type DashboardView } from '../layout'
 import { BandMenuButton, DashboardCards, cardAbove, useBandMenu, type CardSection } from './DashboardCards'
 import { RepoStatusText } from './RepoStatusText'
+import { Select } from './Select'
 import type { BatchProgress, RepoSummary } from '../types'
 
 const FILTERS: Filter[] = ['all', 'attention', 'dirty', 'behind', 'ahead']
@@ -384,20 +385,23 @@ export function Dashboard() {
             ))}
           </div>
           {(config.data?.groups.length ?? 0) > 1 && (
-            <select aria-label="Group" value={group} onChange={(e) => setDashboard({ group: e.target.value })}>
-              <option value="">All groups</option>
-              {config.data?.groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              aria-label="Group"
+              value={group}
+              onChange={(v) => setDashboard({ group: v })}
+              options={[{ value: '', label: 'All groups' }, ...(config.data?.groups.map((g) => ({ value: g.id, label: g.name })) ?? [])]}
+            />
           )}
-          <select aria-label="Sort by" value={sort} onChange={(e) => setDashboard({ sort: e.target.value as SortKey })}>
-            <option value="status">Sort by status</option>
-            <option value="name">Sort by name</option>
-            <option value="behind">Sort by behind</option>
-          </select>
+          <Select<SortKey>
+            aria-label="Sort by"
+            value={sort}
+            onChange={(v) => setDashboard({ sort: v })}
+            options={[
+              { value: 'status', label: 'Sort by status' },
+              { value: 'name', label: 'Sort by name' },
+              { value: 'behind', label: 'Sort by behind' },
+            ]}
+          />
         </div>
       )}
 

@@ -104,11 +104,19 @@ function MenuPanel() {
     if (!el) return
     const { width, height } = el.getBoundingClientRect()
     const margin = 4
-    // Like an OS menu: open toward the room there is, flipping at the window's right and bottom edges.
-    const left = menu.x + width + margin > window.innerWidth ? Math.max(margin, menu.x - width) : menu.x
-    const top = menu.y + height + margin > window.innerHeight ? Math.max(margin, menu.y - height) : menu.y
+    const a = menu.anchor
+    let left: number, top: number
+    if (a) {
+      // Below the button, its left edges lined up; at the window's right edge, its right edges instead.
+      left = a.left + width + margin > window.innerWidth ? Math.max(margin, a.right - width) : a.left
+      top = a.bottom + margin + height + margin > window.innerHeight ? Math.max(margin, a.top - margin - height) : a.bottom + margin
+    } else {
+      // Like an OS menu: open toward the room there is, flipping at the window's right and bottom edges.
+      left = menu.x + width + margin > window.innerWidth ? Math.max(margin, menu.x - width) : menu.x
+      top = menu.y + height + margin > window.innerHeight ? Math.max(margin, menu.y - height) : menu.y
+    }
     setPos({ left, top })
-  }, [menu.x, menu.y])
+  }, [menu.x, menu.y, menu.anchor])
 
   useEffect(() => {
     const choose = (r: Row | undefined) => {

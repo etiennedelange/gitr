@@ -1630,7 +1630,7 @@ body.resizing-y * {
   padding: var(--s4) var(--s5) var(--s4) var(--s7);
   border-bottom: 1px solid var(--line);
 }
-.dashboard .filters select {
+.dashboard .filters .select {
   height: var(--ctl-sm);
   max-width: 170px;
   font-size: var(--fs-sm);
@@ -4093,7 +4093,7 @@ button.sha-chip .ico {
   width: 72px;
   text-align: right;
 }
-.set-control select {
+.set-control .select {
   width: 260px;
   max-width: 100%;
 }
@@ -4614,6 +4614,88 @@ button.primary.danger {
 button.primary.danger:hover:not(:disabled) {
   border-color: color-mix(in oklab, var(--red), var(--ink) 14%);
   background: color-mix(in oklab, var(--red), var(--ink) 14%);
+}
+
+/* Dropdowns (in place of <select>, whose list the OS draws): a field that opens the menu surface. */
+button.select {
+  justify-content: space-between;
+  gap: var(--s4);
+  min-width: 0;
+  padding: 0 var(--s3) 0 var(--s4);
+  border-color: var(--line-edge);
+  background: var(--field);
+  font-weight: 400;
+  text-align: left;
+}
+button.select:hover:not(:disabled) {
+  border-color: var(--ink-3);
+  background: color-mix(in oklab, var(--field), var(--ink) 2.5%);
+}
+button.select[aria-expanded='true'] {
+  border-color: var(--ink-3);
+}
+button.select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+.select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.select .chev {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-2);
+}
+.select-list {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  max-width: min(420px, calc(100vw - 8px));
+  max-height: min(320px, calc(100vh - 8px));
+  overflow-y: auto;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--overlay);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs);
+  animation: appear var(--t-fast) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.select-list [role='option'] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s4);
+  height: 28px;
+  padding: 0 var(--s5) 0 var(--s3);
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+  cursor: default;
+}
+.select-list [role='option'] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select-list [role='option'].active {
+  background: var(--sel);
+  color: var(--sel-ink);
+}
+.select-list .tick {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-text);
+  visibility: hidden;
+}
+.select-list [role='option'][aria-selected='true'] .tick {
+  visibility: visible;
+}
+.select-list [role='option'].active .tick {
+  color: inherit;
 }
 
 /* Right-click menus, drawn in-app instead of by the OS: the dropdown's surface at the cursor. */
