@@ -12,7 +12,11 @@ vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})), emit: vi.fn() }))
 const ask = vi.fn<(q: string, o?: unknown) => Promise<boolean>>()
 const openDialog = vi.fn<(o?: unknown) => Promise<string | null>>()
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: (q: string, o?: unknown) => ask(q, o), open: (o?: unknown) => openDialog(o) }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: (o?: unknown) => openDialog(o) }))
+vi.mock('./lib/confirm', async (orig) => ({
+  ...(await orig<typeof import('./lib/confirm')>()),
+  ask: (q: string, o?: unknown) => ask(q, o),
+}))
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({ count }: { count: number }) => ({
     getTotalSize: () => count * 28,

@@ -1,26 +1,33 @@
-import { Menu } from '@tauri-apps/api/menu'
 import { api } from './api'
 import { notifyError } from './hooks'
 import { withInspect, type MenuEntry } from './lib/menus'
 import { useApp } from './store'
+import { closeMenu, useContextMenu } from './lib/contextMenu'
 
-const toOptions = (e: MenuEntry) =>
-  e.kind === 'separator'
-    ? { item: 'Separator' as const }
-    : e.kind === 'predefined'
-      ? { item: e.item, text: e.text }
-      : { id: e.id, text: e.text, enabled: e.enabled, action: () => e.action() }
+export { closeMenu }
 
-/** Shows a native context menu at the cursor. Adds "Inspect" when dev tools are available. */
+// Where the last right-click (or menu key) happened; `showMenu` is called from its handlers.
+let lastPoint = { x: 0, y: 0 }
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'contextmenu',
+    (e) => {
+      // The menu key reports the element's corner (or 0,0): open the menu by the element instead.
+      if (e.clientX === 0 && e.clientY === 0 && e.target instanceof Element) {
+        const r = e.target.getBoundingClientRect()
+        lastPoint = { x: r.left + Math.min(16, r.width / 2), y: r.top + Math.min(r.height, 24) }
+      } else lastPoint = { x: e.clientX, y: e.clientY }
+    },
+    true,
+  )
+}
+
+/** Shows a context menu at the cursor, drawn in Gitr's own styling. Adds "Inspect" when dev tools are available. */
 export async function showMenu(items: MenuEntry[]) {
   const all = withInspect(items, useApp.getState().devtools, () => void api.openDevtools().catch(notifyError))
-  if (!all.length) return
-  try {
-    const menu = await Menu.new({ items: all.map(toOptions) })
-    await menu.popup()
-  } catch (e) {
-    notifyError(e)
-  }
+  if (!all.length) return closeMenu()
+  const active = document.activeElement
+  useContextMenu.setState({ menu: { items: all, ...lastPoint, target: active instanceof HTMLElement ? active : null } })
 }
 
 /** Writes text to the clipboard, falling back to execCommand if the async API is unavailable. */

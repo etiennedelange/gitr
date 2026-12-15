@@ -50,8 +50,21 @@ describe('dark theme', () => {
     expect(failures.map((f) => `${f.fg} on ${f.bg}: ${f.ratio.toFixed(2)} < ${f.min}`)).toEqual([])
   })
 
-  it('keeps large surfaces well off black, for OLED screens', () => {
-    for (const s of ['bg', 'rail', 'panel', 'field']) expect(luminance(t[s]), s).toBeGreaterThan(luminance('#1c1c1c'))
+  it('keeps large surfaces above the range where OLED pixels switch off, and the sheet well clear of it', () => {
+    for (const s of ['bg', 'rail', 'panel', 'raised', 'field', 'overlay', 'code-bg'])
+      expect(luminance(t[s]), s).toBeGreaterThan(luminance('#121212'))
+    expect(luminance(t.bg)).toBeGreaterThan(luminance('#1a1a1a'))
+  })
+
+  it('keeps text off pure white, which blooms on a dark OLED screen', () => {
+    for (const s of ['ink', 'sel-ink']) expect(luminance(t[s]), s).toBeLessThan(luminance('#e6e6e6'))
+  })
+
+  it('keeps the greys neutral, without a brown or blue cast', () => {
+    for (const s of ['bg', 'rail', 'panel', 'raised', 'overlay', 'ink']) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(t[s].slice(i, i + 2), 16))
+      expect(Math.max(r, g, b) - Math.min(r, g, b), s).toBeLessThanOrEqual(6)
+    }
   })
 })
 

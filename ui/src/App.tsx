@@ -17,6 +17,8 @@ import { GitBanner } from './components/GitBanner'
 import { UpdateBanner } from './components/UpdateBanner'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { RepoSwitcher } from './components/RepoSwitcher'
+import { ConfirmDialog } from './components/ConfirmDialog'
+import { ContextMenu } from './components/ContextMenu'
 import { cyclePane } from './lib/panes'
 import { Splitter } from './components/Splitter'
 import { useLayout } from './layout'
@@ -149,6 +151,8 @@ export default function App() {
       <Toasts />
       <DropZone />
       {switcher && <RepoSwitcher onClose={() => setSwitcher(false)} />}
+      <ConfirmDialog />
+      <ContextMenu />
     </div>
   )
 }

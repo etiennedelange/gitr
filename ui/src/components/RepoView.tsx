@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Cloud, CloudDownload, CloudUpload, Code, FolderOpen, GitBranch, GitMerge, Globe, Pin, Square, SquareTerminal } from 'lucide-react'
-import { ask } from '@tauri-apps/plugin-dialog'
+import { ask } from '../lib/confirm'
 import { api } from '../api'
 import { splitChanges } from '../lib/git'
 import { canContinue, canSkip, operationNoun, operationTitle } from '../lib/operation'

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ask } from '@tauri-apps/plugin-dialog'
+import { ask } from '../lib/confirm'
 import { api, errorMessage } from '../api'
 import { notifyError, useAction, useBusy } from '../hooks'
 import { useApp } from '../store'

@@ -1,4 +1,4 @@
-import { ask } from '@tauri-apps/plugin-dialog'
+import { ask } from './confirm'
 import { api } from '../api'
 import { useApp } from '../store'
 import type { CmdError, Strategy } from '../types'

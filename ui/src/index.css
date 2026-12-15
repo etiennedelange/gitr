@@ -173,78 +173,83 @@
   --backdrop: rgb(28 26 23 / 0.3);
 }
 
-/* Dark (Ledger): warm graphite in steps, the base darkest, the sheet one step up, cards and keys above it. */
+/* Dark (Ledger), tuned for OLED and long sessions: neutral charcoal in low steps, never black.
+ * The base sits just above the range where OLED pixels switch off (which smears when scrolling) and
+ * the sheet a step above it; a brown or blue cast would look muddy on wide-gamut panels, so the greys
+ * carry only a trace of cool. Text is a soft off-white rather than white, which blooms against dark
+ * grey; accents and status colours are a little less saturated, and depth comes from lighter steps and
+ * hairlines because shadows vanish on a dark screen. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #262421;
-  --rail: #201e1b;
-  --panel: #2a2825;
-  --raised: #2f2d29;
-  --field: #22201d;
-  --overlay: #34312d;
-  --line: #3a3732;
-  --line-soft: #302d29;
-  --line-strong: #4a463f;
-  --line-edge: #837c72;
-  --ink: #ece8e2;
-  --ink-2: #c2bcb3;
-  --ink-3: #a29c92;
-  --hover: rgb(236 232 226 / 0.05);
-  --press: rgb(236 232 226 / 0.09);
-  --rail-hover: rgb(236 232 226 / 0.055);
+  --bg: #1c1c1f;
+  --rail: #161618;
+  --panel: #1f1f22;
+  --raised: #232326;
+  --field: #18181b;
+  --overlay: #29292d;
+  --line: #2e2e33;
+  --line-soft: #252529;
+  --line-strong: #3c3c42;
+  --line-edge: #7c7b84;
+  --ink: #dedde2;
+  --ink-2: #b0afb6;
+  --ink-3: #98979f;
+  --hover: rgb(222 221 226 / 0.05);
+  --press: rgb(222 221 226 / 0.09);
+  --rail-hover: rgb(222 221 226 / 0.055);
 
-  --accent: #7fa4f0;
-  --accent-hover: #98b6f4;
-  --accent-ink: #141311;
-  --accent-text: #9ab8f2;
-  --sel: #2b3344;
-  --sel-ink: #e1e8f7;
-  --text-sel: #3a4e78;
-  --focus: #7fa4f0;
+  --accent: #7f9fe6;
+  --accent-hover: #97b2ec;
+  --accent-ink: #121318;
+  --accent-text: #98b2ee;
+  --sel: #252c3c;
+  --sel-ink: #dfe6f6;
+  --text-sel: #34466e;
+  --focus: #7f9fe6;
 
-  --amber: #e0a24a;
-  --amber-ink: #e8b065;
-  --amber-soft: #3d2f1c;
-  --blue: #5cb3c4;
-  --blue-ink: #6fc0d0;
-  --blue-soft: #1b3539;
-  --green: #6fbb76;
-  --green-ink: #86c98b;
-  --green-soft: #203424;
-  --red: #e5675a;
-  --red-ink: #ee8577;
-  --red-soft: #452824;
-  --violet: #b9a1f0;
-  --violet-ink: #cfbcff;
-  --violet-soft: #2e2838;
+  --amber: #d9a04f;
+  --amber-ink: #e2b06a;
+  --amber-soft: #322817;
+  --blue: #5fb0bf;
+  --blue-ink: #74bdca;
+  --blue-soft: #162c30;
+  --green: #6db574;
+  --green-ink: #84c389;
+  --green-soft: #1a2c1e;
+  --red: #df6a5e;
+  --red-ink: #ea8478;
+  --red-soft: #3a2220;
+  --violet: #b39fe8;
+  --violet-ink: #c9b8fa;
+  --violet-soft: #28243a;
   --red-on: #1a0a08;
 
-  --add-bg: #233a26;
-  --add-ln: #283928;
-  --add-ink: #8fd193;
-  --del-bg: #4d2020;
-  --del-ln: #512a27;
-  --del-ink: #f39a8c;
-  --hunk-bg: #242a3b;
-  --hunk-ink: #9fadcf;
-  --code-bg: #171614;
-  --code-gutter: #1e1c1a;
+  --add-bg: #1d3222;
+  --add-ln: #213324;
+  --add-ink: #8fcf94;
+  --del-bg: #3f1f1f;
+  --del-ln: #422524;
+  --del-ink: #f09a8d;
+  --hunk-bg: #21263a;
+  --hunk-ink: #a3b0d0;
+  --code-bg: #141416;
+  --code-gutter: #19191c;
   --empty-fill: 5%;
-  --code-head: #211f1c;
+  --code-head: #1e1e22;
 
-  --syn-keyword: #8fb3ff;
-  --syn-type: #5cc8cf;
-  --syn-function: #e5b567;
-  --syn-string: #c4a7ff;
-  --syn-number: #f08fbf;
-  --syn-comment: #a29c92;
-  --syn-meta: #c99ad9;
+  --syn-keyword: #8fb0f5;
+  --syn-type: #62c2c8;
+  --syn-function: #dfb46a;
+  --syn-string: #c0a6f5;
+  --syn-number: #ea92bf;
+  --syn-comment: #98979f;
+  --syn-meta: #c69cd6;
 
-  --shadow-sheet: 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 20px -8px rgb(0 0 0 / 0.5);
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 8px 20px -8px rgb(0 0 0 / 0.55);
-  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.4), 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -10px rgb(0 0 0 / 0.6);
-  --backdrop: rgb(10 9 8 / 0.5);
+  --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.035), 0 6px 20px -8px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.03), 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 20px -8px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.4), 0 18px 40px -10px rgb(0 0 0 / 0.75);
+  --backdrop: rgb(0 0 0 / 0.55);
 }
 
 /* Midnight: cool navy slate, a periwinkle accent; the dark theme for those who like it blue. */
@@ -4551,6 +4556,123 @@ dialog::backdrop {
   justify-content: flex-end;
   gap: var(--s4);
   margin-top: var(--s2);
+}
+
+/* In-app confirmations (replacing the OS dialog): the reset dialog's panel, a title with the kind's glyph. */
+.confirm-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--overlay);
+  box-shadow: var(--shadow-float);
+  animation: dialog-in 160ms var(--ease);
+}
+.confirm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding: var(--s6) var(--s6) var(--s5);
+}
+.confirm-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin: 0;
+  font: 600 var(--fs-md) / 1.3 var(--font-ui);
+}
+.confirm-dialog h2 .ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+.confirm-dialog.warning h2 .ico {
+  color: var(--amber-ink);
+}
+.confirm-dialog.error h2 .ico {
+  color: var(--red-ink);
+}
+.confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  overflow-wrap: anywhere;
+}
+.confirm-body p {
+  margin: 0;
+}
+.confirm-body p.muted {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+button.primary.danger {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--red-on);
+}
+button.primary.danger:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--red), var(--ink) 14%);
+  background: color-mix(in oklab, var(--red), var(--ink) 14%);
+}
+
+/* Right-click menus, drawn in-app instead of by the OS: the dropdown's surface at the cursor. */
+.context-menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  max-width: min(420px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--overlay);
+  box-shadow: var(--shadow-float);
+  animation: appear var(--t-fast) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.context-menu [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s6);
+  height: 28px;
+  padding: 0 var(--s5);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+.context-menu [role='menuitem'].active {
+  background: var(--sel);
+  color: var(--sel-ink);
+}
+.context-menu [role='menuitem'][aria-disabled='true'] {
+  color: var(--ink-3);
+  opacity: 0.7;
+}
+.context-menu [role='menuitem'][aria-disabled='true'].active {
+  background: var(--hover);
+  color: var(--ink-3);
+}
+.context-menu .menu-key {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.context-menu [role='separator'] {
+  height: 1px;
+  margin: var(--s2) var(--s3);
+  background: var(--line);
 }
 
 /* Ctrl+P: go to a repository. A floating panel near the top. */

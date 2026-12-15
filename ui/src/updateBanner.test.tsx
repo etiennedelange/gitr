@@ -4,6 +4,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { UpdateCheck } from './types'
 import { useApp } from './store'
 
+// The backend's 'window-focused' event, fired by the test.
+let focused: (() => void) | null = null
+vi.mock('@tauri-apps/api/event', () => ({
+  listen: vi.fn((name: string, fn: () => void) => {
+    if (name === 'window-focused') focused = fn
+    return Promise.resolve(() => {})
+  }),
+}))
+const foreground = () => act(async () => focused?.())
+
 vi.mock('./api', () => ({
   api: {
     checkUpdate: vi.fn(),
@@ -15,7 +25,7 @@ vi.mock('./api', () => ({
   asCmdError: () => null,
 }))
 const { api } = await import('./api')
-const { UpdateBanner, UPDATE_CHECK_DELAY_MS } = await import('./components/UpdateBanner')
+const { UpdateBanner, UPDATE_CHECK_DELAY_MS, UPDATE_RECHECK_MS } = await import('./components/UpdateBanner')
 
 const available: UpdateCheck = { channel: 'direct', available: { version: '0.3.0', notes: null, date: null } }
 
@@ -103,5 +113,29 @@ describe('UpdateBanner', () => {
     await act(() => vi.advanceTimersByTimeAsync(60_000))
     expect(api.checkUpdate).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('checks again when the window comes to the foreground, at most every half hour, and never polls', async () => {
+    vi.mocked(api.checkUpdate).mockResolvedValue({ channel: 'direct', available: null })
+    renderBanner()
+    // Foreground before the startup check: that check is still to come, so nothing extra.
+    await foreground()
+    expect(api.checkUpdate).not.toHaveBeenCalled()
+    await startup()
+    expect(api.checkUpdate).toHaveBeenCalledTimes(1)
+
+    // Left open for hours with no foreground: no polling.
+    await act(() => vi.advanceTimersByTimeAsync(3 * UPDATE_RECHECK_MS))
+    expect(api.checkUpdate).toHaveBeenCalledTimes(1)
+
+    vi.mocked(api.checkUpdate).mockResolvedValue(available)
+    await foreground()
+    expect(api.checkUpdate).toHaveBeenCalledTimes(2)
+    expect(await screen.findByRole('status')).toHaveTextContent('Gitr 0.3.0 is available.')
+
+    // Switching back and forth soon after doesn't ask again.
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    await foreground()
+    expect(api.checkUpdate).toHaveBeenCalledTimes(2)
   })
 })

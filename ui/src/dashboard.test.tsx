@@ -16,7 +16,8 @@ vi.mock('@tanstack/react-virtual', () => ({
   }),
 }))
 vi.mock('./nativeMenu', () => ({ showMenu: vi.fn(), copyText: vi.fn() }))
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: vi.fn(() => Promise.resolve(true)), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({ ...(await orig<typeof import('./lib/confirm')>()), ask: vi.fn(() => Promise.resolve(true)) }))
 
 const config = { groups: [{ id: 'g', name: 'Work', roots: ['D:/w'] }], zoom: 100 } as unknown as Config
 const repos = ['alpha', 'beta', 'gamma'].map((n) => ({ path: `D:/w/${n}`, name: n, groupId: 'g' }))
@@ -100,7 +101,7 @@ describe('dashboard', () => {
 
   it('lists the repos that need you in a banner above, and keeps them in their place in the list', async () => {
     const { api } = await import('./api')
-    const { ask } = await import('@tauri-apps/plugin-dialog')
+    const { ask } = await import('./lib/confirm')
     useApp.setState({
       summaries: {
         'D:/w/alpha': summary('D:/w/alpha', {}),

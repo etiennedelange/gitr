@@ -1,0 +1,17 @@
+import { create } from 'zustand'
+import type { MenuEntry } from './menus'
+
+export interface OpenMenu {
+  items: MenuEntry[]
+  x: number
+  y: number
+  /** What had focus when the menu opened: the editing commands act on it. */
+  target: HTMLElement | null
+}
+
+/** The open context menu, if any. `ContextMenu` draws it. */
+export const useContextMenu = create<{ menu: OpenMenu | null }>(() => ({ menu: null }))
+
+export function closeMenu() {
+  if (useContextMenu.getState().menu) useContextMenu.setState({ menu: null })
+}

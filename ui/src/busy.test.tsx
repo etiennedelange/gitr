@@ -10,7 +10,8 @@ const PATH = 'C:/w/repo'
 
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: vi.fn(() => Promise.resolve(true)), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({ ...(await orig<typeof import('./lib/confirm')>()), ask: vi.fn(() => Promise.resolve(true)) }))
 // jsdom has no layout: render every dashboard row.
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({ count }: { count: number }) => ({
@@ -91,7 +92,7 @@ const { Dashboard } = await import('./components/Dashboard')
 const { Sidebar } = await import('./components/Sidebar')
 const { RepoView } = await import('./components/RepoView')
 const { BUSY_DISPLAY_DELAY, BUSY_MIN_VISIBLE, notifyError } = await import('./hooks')
-const { ask } = await import('@tauri-apps/plugin-dialog')
+const { ask } = await import('./lib/confirm')
 
 const wrap = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>)

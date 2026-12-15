@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ask, open } from '@tauri-apps/plugin-dialog'
+import { open } from '@tauri-apps/plugin-dialog'
+import { ask } from './confirm'
 import { api } from '../api'
 import { notifyError, useRescan } from '../hooks'
 import { useApp } from '../store'

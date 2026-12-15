@@ -10,7 +10,8 @@ const PATH = 'C:/w/layout'
 
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: vi.fn(() => Promise.resolve(true)), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({ ...(await orig<typeof import('./lib/confirm')>()), ask: vi.fn(() => Promise.resolve(true)) }))
 
 const file = (path: string) => ({ path, origPath: null, index: '.', worktree: 'M', untracked: false, conflicted: false })
 const files = [file('README.md'), file('src/lib/a.ts'), file('src/lib/b.ts'), file('src/main.ts')]

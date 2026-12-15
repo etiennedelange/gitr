@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ask } from '@tauri-apps/plugin-dialog'
+import { ask } from '../lib/confirm'
 import { Check, ChevronRight, Minus, Plus, TriangleAlert, Undo2 } from 'lucide-react'
 import { api, errorMessage } from '../api'
 import { useAction, useBusy } from '../hooks'

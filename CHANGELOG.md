@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Dialogs and right-click menus in Gitr's own style.** Questions such as Discard changes, Delete branch or Revert commit now open in a dialog drawn by Gitr in the current theme instead of a Windows message box, and right-click menus (on repositories, groups, files, branches, commits, the diff and text fields) match the app too. They work the same way: arrow keys, Enter and Escape, a letter jumps to an item, and a risky question starts on Cancel. Folder pickers are still the Windows ones.
+- **A dark theme made for OLED screens.** The dark theme is now a neutral charcoal instead of warm brown-grey: deep enough to be easy on an OLED screen at night, but kept above the near-black where OLED pixels switch off and smear when you scroll. Text is a soft off-white instead of near-white, which glows less against the dark background; accents and status colours are a little calmer; and panels and menus are set apart by hairlines and lighter steps rather than shadows that vanish on a dark screen. Every text colour still meets WCAG AA contrast.
+- **Update checks when you come back to Gitr.** Besides the check a few seconds after startup, Gitr now looks for an update when its window comes to the foreground, at most once every half hour. Nothing checks in the background while you're elsewhere.
+
 ## [0.2.17] - 2026-12-15
 
 ### Added
