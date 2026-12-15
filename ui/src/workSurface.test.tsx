@@ -124,7 +124,6 @@ beforeEach(() => {
     batch: {},
     busy: {},
     toasts: [],
-    settingsDraft: null,
     view: { kind: 'dashboard' },
     dashboard: { ...initialDashboard },
   })

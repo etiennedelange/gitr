@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Settings save themselves.** There is no Save or Revert button any more: a switch, choice or folder change is saved the moment you make it, and typing is saved once you pause or leave Settings. The toolbar says "Saving…" and then "Saved". A group whose name you clear keeps its old name until you type a new one.
 - **Dropdowns in Gitr's own style.** The Group and Sort choices on the dashboard and the pull and Copilot model choices in Settings open a list drawn by Gitr in the current theme, with a tick by the current choice, instead of the Windows list. The keyboard works as before: Up and Down change the choice, Alt+Down or Enter opens the list, and typing jumps to a match.
 
 ### Fixed

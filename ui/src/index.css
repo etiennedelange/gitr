@@ -1131,9 +1131,6 @@ body.resizing-y * {
   min-width: 0;
   margin: 0;
 }
-.nav-item .unsaved {
-  margin-left: auto;
-}
 /* Filter and Add folder share a row under the brand. */
 .rail-tools {
   display: flex;
@@ -3949,9 +3946,9 @@ button.sha-chip .ico {
 .settings .toolbar {
   gap: var(--s3);
 }
-.set-dirty {
+.set-status {
   margin-right: var(--s3);
-  color: var(--amber-ink);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
   font-weight: 500;
 }
@@ -5032,17 +5029,6 @@ button.select .chev {
   }
   .rail-foot .theme-toggle {
     width: auto;
-  }
-  /* Unsaved settings, repos needing attention: the word moves to screen readers, a dot stays. */
-  .nav-item:has(.unsaved)::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    right: 6px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--amber);
   }
   .tree {
     padding: 0 var(--s3) var(--s4);

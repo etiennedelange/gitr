@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { BatchProgress, CmdError, Config, RepoSummary } from './types'
+import type { BatchProgress, CmdError, RepoSummary } from './types'
 import { terminalLine } from './lib/terminalText'
 import { freshKind, stillFresh, type FreshKind, type Filter, type SortKey } from './lib/git'
 
@@ -71,9 +71,6 @@ interface AppStore {
   busy: Record<string, string>
   toasts: Toast[]
   dashboard: DashboardState
-  /** Unsaved Settings edits, kept while you look at something else. Only valid for the `base` config they were made against. */
-  settingsDraft: { base: Config; draft: Config } | null
-  setSettingsDraft: (d: { base: Config; draft: Config } | null) => void
   setDashboard: (patch: Partial<DashboardState>) => void
   /** UI zoom in percent (mirrors config.zoom, owned by the backend). */
   zoom: number
@@ -125,8 +122,6 @@ export const useApp = create<AppStore>((set) => ({
   busy: {},
   toasts: [],
   dashboard: { ...initialDashboard },
-  settingsDraft: null,
-  setSettingsDraft: (settingsDraft) => set({ settingsDraft }),
   setDashboard: (patch) => set((st) => ({ dashboard: { ...st.dashboard, ...patch } })),
   zoom: 100,
   devtools: false,

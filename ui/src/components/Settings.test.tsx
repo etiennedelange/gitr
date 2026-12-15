@@ -71,42 +71,37 @@ describe('Settings zoom display', () => {
     expect(nav.querySelectorAll('button')).toHaveLength(9)
   })
 
-  it('shows the current zoom and updates live without touching unsaved edits', async () => {
+  it('shows the current zoom and updates live without touching an edit in progress', async () => {
     renderSettings()
     expect(await screen.findByText('100%')).toBeInTheDocument()
-
-    const save = screen.getByRole('button', { name: 'Save' })
-    expect(save).toBeDisabled()
     const depth = screen.getByLabelText('Scan depth') as HTMLInputElement
     fireEvent.change(depth, { target: { value: '5' } })
-    expect(save).toBeEnabled()
 
     act(() => useApp.getState().setZoom(125))
     expect(screen.getByText('125%')).toBeInTheDocument()
-    expect(save).toBeEnabled()
     expect(depth.value).toBe('5')
 
-    await act(async () => fireEvent.click(save))
+    await act(() => new Promise((r) => setTimeout(r, 600)))
     expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ scanDepth: 5 }))
   })
 
-  it('zoom changes alone never make the form dirty', async () => {
+  it('zoom changes alone never save the form', async () => {
     renderSettings()
     await screen.findByText('100%')
     act(() => useApp.getState().setZoom(150))
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    expect(api.saveConfig).not.toHaveBeenCalled()
+    expect(document.querySelector('.set-status')).toHaveTextContent('')
   })
 
-  it('has a Developer tools checkbox, off by default, saved with Save', async () => {
+  it('has a Developer tools switch, off by default, saved as soon as it is flipped', async () => {
     renderSettings()
     const box = (await screen.findByLabelText(/Developer tools/)) as HTMLInputElement
     expect(box.checked).toBe(false)
-    const save = screen.getByRole('button', { name: 'Save' })
-    expect(save).toBeDisabled()
-    fireEvent.click(box)
-    expect(save).toBeEnabled()
-    await act(async () => fireEvent.click(save))
+    await act(async () => {
+      fireEvent.click(box)
+      await new Promise((r) => setTimeout(r, 20))
+    })
     expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ devtools: true }))
     expect(useApp.getState().devtools).toBe(true)
   })
@@ -123,8 +118,8 @@ describe('Settings zoom display', () => {
     const button = await screen.findByRole('button', { name: 'Open logs folder' })
     await act(async () => fireEvent.click(button))
     expect(api.openLogsFolder).toHaveBeenCalledTimes(1)
-    // It is an action, not a setting: the form stays clean.
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    // It is an action, not a setting: nothing is saved.
+    expect(api.saveConfig).not.toHaveBeenCalled()
   })
 })
 
@@ -145,7 +140,7 @@ describe('Settings updates', () => {
     expect(await within(updates).findByText('Gitr is up to date.')).toHaveAttribute('role', 'status')
     expect(within(updates).queryByRole('button', { name: 'Restart and update' })).toBeNull()
     // An action, not a setting.
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(api.saveConfig).not.toHaveBeenCalled()
   })
 
   it('offers a newer version and installs it', async () => {

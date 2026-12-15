@@ -39,7 +39,7 @@ beforeEach(() => {
   qc = new QueryClient()
   qc.setQueryData(['config'], config)
   qc.setQueryData(['repos'], [{ path: 'D:\\Repos\\Work\\api', name: 'api', groupId: 'w' }])
-  useApp.setState({ toasts: [], settingsDraft: null })
+  useApp.setState({ toasts: [] })
   vi.mocked(api.saveConfig).mockClear()
 })
 afterEach(cleanup)
@@ -108,16 +108,4 @@ describe('Add folder', () => {
     expect(useApp.getState().toasts).toHaveLength(0)
   })
 
-  it('keeps unsaved Settings edits and adds the folder to them too', async () => {
-    const draft = { ...config, scanDepth: 5, groups: [{ ...work, name: 'Day job' }] } as Config
-    useApp.setState({ settingsDraft: { base: config, draft } })
-    vi.mocked(open).mockResolvedValueOnce('D:\\Repos\\Personal')
-    rescanned = []
-    const r = mount()
-    await act(() => r.current.add())
-    const kept = useApp.getState().settingsDraft!
-    expect(kept.base).toBe(qc.getQueryData(['config']))
-    expect(kept.draft.scanDepth).toBe(5)
-    expect(kept.draft.groups.map((g) => g.name)).toEqual(['Day job', 'Personal'])
-  })
 })

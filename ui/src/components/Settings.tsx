@@ -57,8 +57,7 @@ function IntInput({
       onChange={(e) => {
         setRaw(e.target.value)
         const n = Number.parseInt(e.target.value, 10)
-        // Out-of-range numbers are reported clamped right away, so Save is already enabled (and
-        // saves the clamped value) when it is clicked before the field loses focus.
+        // Out-of-range numbers are reported clamped right away, so what saves is always in range.
         if (Number.isFinite(n)) onChange(Math.max(min, Math.min(max, n)))
       }}
       onBlur={() => {
@@ -227,38 +226,101 @@ function UpdatesSection() {
 export function Settings() {
   const config = useConfig()
   if (!config.data) return <div className="empty loading">Loading</div>
-  // A folder added from the sidebar or dashboard changes the groups; start the form again from
-  // the kept draft, which carries that folder too.
-  return <SettingsForm key={config.data.groups.map((g) => `${g.id}:${g.roots.join('|')}`).join(',')} saved={config.data} />
+  return <SettingsForm saved={config.data} />
+}
+
+/** How long typing must pause before a text or number field is saved. Clicks save at once. */
+const SAVE_DELAY = 500
+
+/** Two configs that save the same thing. Zoom is owned by the backend's `set_zoom`, not this form. */
+const sameConfig = (a: Config, b: Config) => JSON.stringify({ ...a, zoom: 0 }) === JSON.stringify({ ...b, zoom: 0 })
+
+/** Whether saving `next` over `prev` changes what the scan finds, so the repositories must be scanned again. */
+const changesScan = (prev: Config, next: Config) => {
+  const roots = (c: Config) => JSON.stringify(c.groups.map((g) => [g.id, g.roots]))
+  return roots(prev) !== roots(next) || prev.scanDepth !== next.scanDepth || JSON.stringify(prev.excludes) !== JSON.stringify(next.excludes)
 }
 
 function SettingsForm({ saved }: { saved: Config }) {
   const qc = useQueryClient()
   const rescan = useRescan()
-  const [draft, setDraftState] = useState<Config>(() => {
-    const kept = useApp.getState().settingsDraft
-    return kept && kept.base === saved ? kept.draft : structuredClone(saved)
-  })
-  // Unsaved edits survive leaving Settings (Esc, sidebar) so a half-made change is never lost silently.
-  const setDraft = (next: Config) => {
-    setDraftState(next)
-    useApp.getState().setSettingsDraft({ base: saved, draft: next })
-  }
-  const revert = () => {
+  // Every change saves itself: clicks at once, typing once it pauses, and anything still waiting
+  // when Settings closes. `draft` is what the form shows; it runs ahead of `saved` only briefly.
+  const [draft, setDraftState] = useState<Config>(() => structuredClone(saved))
+  // The config this form last saved or took in. Any other one came from elsewhere (a folder added
+  // from the sidebar or dashboard), and the form takes it in.
+  const [known, setKnown] = useState(saved)
+  if (saved !== known) {
+    setKnown(saved)
     setDraftState(structuredClone(saved))
-    useApp.getState().setSettingsDraft(null)
+  }
+  const delay = useRef(SAVE_DELAY)
+  const setDraft = (next: Config, now = false) => {
+    delay.current = now ? 0 : SAVE_DELAY
+    setDraftState(next)
   }
   const [excludesText, setExcludesText] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const models = useQuery({ queryKey: ['models'], queryFn: api.listModels, staleTime: Infinity })
   const gitInfo = useQuery({ queryKey: ['gitInfo'], queryFn: api.gitInfo })
   const zoom = useApp((s) => s.zoom)
   const spotlight = useDiffSpotlight()
-  // The theme applies immediately and is kept per machine, like zoom; not part of Save. The
-  // sidebar's toggle changes it too.
+  // The theme applies immediately and is kept per machine, like zoom. The sidebar's toggle changes it too.
   const theme = useTheme().pref
 
-  const update = (patch: Partial<Config>) => setDraft({ ...draft, ...patch })
+  const update = (patch: Partial<Config>, now = false) => setDraft({ ...draft, ...patch }, now)
+
+  // A group whose name is cleared keeps its last name until a new one is typed, so a half-typed
+  // name never stops the other settings from saving.
+  const groupName = (g: Group) =>
+    g.name.trim() || saved.groups.find((x) => x.id === g.id)?.name || folderName(g.roots[0] ?? '') || 'Group'
+  const toSave: Config = { ...draft, groups: draft.groups.map((g) => (g.name.trim() ? g : { ...g, name: groupName(g) })) }
+  const dirty = !sameConfig(toSave, saved)
+
+  // Saves run one after another, each against the config the one before it left.
+  const chain = useRef<Promise<void>>(Promise.resolve())
+  const save = (next: Config) => {
+    chain.current = chain.current.then(async () => {
+      const prev = qc.getQueryData<Config>(['config'])
+      if (prev && sameConfig(prev, next)) return
+      setStatus('saving')
+      try {
+        await api.saveConfig(next)
+        setKnown(next)
+        qc.setQueryData(['config'], next)
+        // The backend switches to the new Git path immediately; show what it found.
+        if (next.gitPath !== prev?.gitPath) await qc.invalidateQueries({ queryKey: ['gitInfo'] })
+        api.devtoolsAvailable().then(useApp.getState().setDevtools, () => {})
+        setStatus('saved')
+        if (!prev || changesScan(prev, next)) await rescan.mutateAsync()
+      } catch (e) {
+        setStatus('idle')
+        notifyError(e)
+      }
+    })
+    return chain.current
+  }
+
+  // Runs when the form changes or a save lands, not on every render.
+  useEffect(() => {
+    if (!dirty) return
+    const t = setTimeout(() => void save(toSave), delay.current)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, saved])
+
+  // Leaving Settings saves what typing had not saved yet.
+  const pending = useRef<{ config: Config | null; save: typeof save }>({ config: null, save })
+  useEffect(() => {
+    pending.current = { config: dirty ? toSave : null, save }
+  })
+  useEffect(
+    () => () => {
+      const { config, save } = pending.current
+      if (config) void save(config)
+    },
+    [],
+  )
 
   const closeSettings = useApp((s) => s.closeSettings)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -310,63 +372,30 @@ function SettingsForm({ saved }: { saved: Config }) {
       title: 'Choose git.exe',
       filters: [{ name: 'git.exe', extensions: ['exe'] }],
     })
-    if (typeof file === 'string') update({ gitPath: file })
+    if (typeof file === 'string') update({ gitPath: file }, true)
   }
-  const updateGroup = (id: string, patch: Partial<Group>) =>
-    update({ groups: draft.groups.map((g) => (g.id === id ? { ...g, ...patch } : g)) })
+  const updateGroup = (id: string, patch: Partial<Group>, now = false) =>
+    update({ groups: draft.groups.map((g) => (g.id === id ? { ...g, ...patch } : g)) }, now)
 
   const addGroup = async () => {
     const dir = await pickFolder()
     if (!dir) return
-    const next = {
-      ...draft,
-      groups: [...draft.groups, { id: crypto.randomUUID(), name: folderName(dir), roots: [dir] }],
-    }
-    // The first group is saved right away, so its repositories fill the sidebar without a Save step.
-    if (!saved.groups.length && !draft.groups.length) {
-      setDraft(next)
-      await save(next)
-    } else setDraft(next)
+    update({ groups: [...draft.groups, { id: crypto.randomUUID(), name: folderName(dir), roots: [dir] }] }, true)
   }
 
   const addRoot = async (g: Group) => {
     const dir = await pickFolder()
-    if (dir && !g.roots.includes(dir)) updateGroup(g.id, { roots: [...g.roots, dir] })
+    if (dir && !g.roots.includes(dir)) updateGroup(g.id, { roots: [...g.roots, dir] }, true)
   }
 
   const repos = useRepos()
-  // A count only means something for a group as it was last scanned; a new or changed one is scanned on Save.
+  // A count only means something for a group as it was last scanned; a new or changed one is scanned once it is saved.
   const repoCount = (g: Group) => {
     const was = saved.groups.find((x) => x.id === g.id)
-    if (!was || was.roots.join('|') !== g.roots.join('|')) return 'Scanned when you save'
+    if (!was || was.roots.join('|') !== g.roots.join('|') || rescan.isPending) return 'Scanning…'
     if (!repos.data) return ''
     const n = repos.data.filter((r) => r.groupId === g.id).length
     return n === 1 ? '1 repository' : `${n} repositories`
-  }
-
-  const dirty = JSON.stringify({ ...draft, zoom: 0 }) !== JSON.stringify({ ...saved, zoom: 0 })
-  const unnamed = draft.groups.some((g) => !g.name.trim())
-
-  const save = async (draft: Config) => {
-    setSaving(true)
-    try {
-      const rootsChanged =
-        JSON.stringify(draft.groups) !== JSON.stringify(saved.groups) ||
-        draft.scanDepth !== saved.scanDepth ||
-        JSON.stringify(draft.excludes) !== JSON.stringify(saved.excludes)
-      await api.saveConfig(draft)
-      useApp.getState().setSettingsDraft(null)
-      qc.setQueryData(['config'], draft)
-      // The backend switches to the new Git path immediately; show what it found.
-      if (draft.gitPath !== saved.gitPath) await qc.invalidateQueries({ queryKey: ['gitInfo'] })
-      useApp.getState().toast('info', 'Settings saved')
-      api.devtoolsAvailable().then(useApp.getState().setDevtools, () => {})
-      if (rootsChanged) await rescan.mutateAsync()
-    } catch (e) {
-      notifyError(e)
-    } finally {
-      setSaving(false)
-    }
   }
 
   return (
@@ -374,21 +403,9 @@ function SettingsForm({ saved }: { saved: Config }) {
       <header className="toolbar">
         <h1>Settings</h1>
         <div className="spacer" />
-        {unnamed ? (
-          <span className="field-hint" role="alert">
-            Name every group before saving.
-          </span>
-        ) : (
-          <span className="set-dirty" role="status">
-            {dirty ? 'Unsaved changes' : ''}
-          </span>
-        )}
-        <button disabled={!dirty} onClick={revert}>
-          Revert
-        </button>
-        <button className="primary" disabled={!dirty || saving || unnamed} onClick={() => void save(draft)}>
-          {saving || rescan.isPending ? 'Saving' : 'Save'}
-        </button>
+        <span className="set-status" role="status">
+          {status === 'saving' || dirty ? 'Saving…' : status === 'saved' ? 'Saved' : ''}
+        </span>
         <button className="icon" title="Close (Esc)" aria-label="Close settings" onClick={closeSettings}>
           <X className="ico" aria-hidden />
         </button>
@@ -437,6 +454,9 @@ function SettingsForm({ saved }: { saved: Config }) {
                           aria-label="Group name"
                           value={g.name}
                           onChange={(e) => updateGroup(g.id, { name: e.target.value })}
+                          onBlur={() => {
+                            if (!g.name.trim()) updateGroup(g.id, { name: groupName(g) }, true)
+                          }}
                         />
                         <span className="group-count">{repoCount(g)}</span>
                         <div className="spacer" />
@@ -447,7 +467,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                         <button
                           className="small danger"
                           aria-label={`Remove group ${g.name.trim() || 'Unnamed group'}`}
-                          onClick={() => update({ groups: draft.groups.filter((x) => x.id !== g.id) })}
+                          onClick={() => update({ groups: draft.groups.filter((x) => x.id !== g.id) }, true)}
                         >
                           Remove group
                         </button>
@@ -461,7 +481,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                               className="icon"
                               title="Remove folder"
                               aria-label={`Remove folder ${r}`}
-                              onClick={() => updateGroup(g.id, { roots: g.roots.filter((x) => x !== r) })}
+                              onClick={() => updateGroup(g.id, { roots: g.roots.filter((x) => x !== r) }, true)}
                             >
                               <X className="ico" aria-hidden />
                             </button>
@@ -535,7 +555,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                 <Row
                   label="Refresh automatically"
                   hint="Watch the repositories’ files and update their status when something changes."
-                  control={(ids) => <Switch {...ids} checked={draft.watch} onChange={(watch) => update({ watch })} />}
+                  control={(ids) => <Switch {...ids} checked={draft.watch} onChange={(watch) => update({ watch }, true)} />}
                 />
               </div>
             </Section>
@@ -582,7 +602,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                       id={id}
                       aria-describedby={hintId}
                       value={draft.divergedStrategy}
-                      onChange={(v) => update({ divergedStrategy: v })}
+                      onChange={(v) => update({ divergedStrategy: v }, true)}
                       options={[
                         { value: 'rebase', label: 'Rebase my commits onto the remote' },
                         { value: 'merge', label: 'Merge the remote into my branch' },
@@ -620,7 +640,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                       id={id}
                       aria-describedby={hintId}
                       value={draft.copilotModel ?? ''}
-                      onChange={(v) => update({ copilotModel: v || null })}
+                      onChange={(v) => update({ copilotModel: v || null }, true)}
                       options={[
                         { value: '', label: 'Default' },
                         ...(models.data?.map((m) => ({ value: m.id, label: m.name })) ?? []),
@@ -649,7 +669,7 @@ function SettingsForm({ saved }: { saved: Config }) {
               </div>
             </Section>
 
-            <Section id="appearance" title="Appearance" intro="These apply right away on this computer, without Save.">
+            <Section id="appearance" title="Appearance" intro="These apply to this computer only.">
               <div className="set-list">
                 <div className="set-row">
                   <div className="set-text">
@@ -703,7 +723,7 @@ function SettingsForm({ saved }: { saved: Config }) {
             <Section
               id="experiments"
               title="Experiments"
-              intro="Beta features, off by default. They apply right away on this computer, without Save, and may change or go away."
+              intro="Beta features, off by default. They apply to this computer only, and may change or go away."
             >
               <div className="set-list">
                 <Row
@@ -719,7 +739,7 @@ function SettingsForm({ saved }: { saved: Config }) {
                 <Row
                   label="Developer tools"
                   hint="F12 or Ctrl+Shift+I, and Inspect in right-click menus."
-                  control={(ids) => <Switch {...ids} checked={draft.devtools} onChange={(devtools) => update({ devtools })} />}
+                  control={(ids) => <Switch {...ids} checked={draft.devtools} onChange={(devtools) => update({ devtools }, true)} />}
                 />
                 <div className="set-row">
                   <div className="set-text">

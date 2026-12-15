@@ -38,11 +38,6 @@ export function Sidebar() {
   const repoMenu = useRepoMenu()
   const folder = useAddFolder()
   const groupMenu = useGroupMenu()
-  // Settings edits that were left unsaved (see Settings.tsx).
-  const unsavedSettings = useApp((s) => {
-    const k = s.settingsDraft
-    return !!k && JSON.stringify({ ...k.draft, zoom: 0 }) !== JSON.stringify({ ...k.base, zoom: 0 })
-  })
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   // Repos that need the user, shown on the Dashboard item so it's visible from inside a repo.
   const urgent = useApp(
@@ -237,7 +232,6 @@ export function Sidebar() {
         >
           <SettingsIcon className="ico" aria-hidden />
           <span className="nav-label">Settings</span>
-          {unsavedSettings && <span className="badge dirty unsaved">Unsaved</span>}
         </button>
         <ThemeToggle />
       </div>
