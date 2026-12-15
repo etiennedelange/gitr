@@ -272,8 +272,7 @@ function SettingsForm({ saved }: { saved: Config }) {
 
   // A group whose name is cleared keeps its last name until a new one is typed, so a half-typed
   // name never stops the other settings from saving.
-  const groupName = (g: Group) =>
-    g.name.trim() || saved.groups.find((x) => x.id === g.id)?.name || folderName(g.roots[0] ?? '') || 'Group'
+  const groupName = (g: Group) => g.name.trim() || saved.groups.find((x) => x.id === g.id)?.name || folderName(g.roots[0] ?? '') || 'Group'
   const toSave: Config = { ...draft, groups: draft.groups.map((g) => (g.name.trim() ? g : { ...g, name: groupName(g) })) }
   const dirty = !sameConfig(toSave, saved)
 

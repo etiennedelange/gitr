@@ -107,5 +107,4 @@ describe('Add folder', () => {
     expect(api.saveConfig).not.toHaveBeenCalled()
     expect(useApp.getState().toasts).toHaveLength(0)
   })
-
 })

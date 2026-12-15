@@ -310,7 +310,7 @@ Mono 13px at line-height 1.6 in a table. Added lines on a green wash and removed
 
 ## Motion
 
-Quick and ease-out: 100ms for state changes, 160ms for menus and tabs, on `cubic-bezier(0.16, 1, 0.3, 1)`. Only transform, opacity, colour and shadow animate. One authored moment: the card flash for new changes. Under `prefers-reduced-motion` every animation and transition collapses to 1ms.
+Quick and ease-out: 100ms for state changes, 160ms for menus and tabs, on `cubic-bezier(0.16, 1, 0.3, 1)`. Only transform, opacity, colour and shadow animate. Three authored moments: the card flash for new changes, and on the brand mark a glint that runs along its lines (2.6s passes, white at 0.9) while Git works for longer than 200ms, and a prism split on hover (orange `#e8833a` and teal `#21a7b8` fringes, 1.3px out and back over 0.7s, multiplied on light themes and screened on dark). Under `prefers-reduced-motion` every animation and transition collapses to 1ms.
 
 ## Do's and Don'ts
 

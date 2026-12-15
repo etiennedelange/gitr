@@ -1072,6 +1072,73 @@ body.resizing-y * {
   flex: none;
   color: var(--accent);
   stroke-width: 2;
+  overflow: visible;
+}
+/* Prism: hovering the mark or the name splits warm and cool fringes out from behind the strokes
+   and snaps them back. Multiplied on light themes, added as light on dark ones. */
+.brand-fringe {
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+.brand-fringe.warm {
+  stroke: #e8833a;
+  --fringe: 1.3px, -0.5px;
+}
+.brand-fringe.cool {
+  stroke: #21a7b8;
+  --fringe: -1.3px, 0.5px;
+}
+:root[data-theme='dark'] .brand-fringe,
+:root[data-theme='midnight'] .brand-fringe {
+  mix-blend-mode: screen;
+}
+.brand:has(.brand-mark:hover, .nav-label:hover) .brand-fringe {
+  animation: brand-prism 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes brand-prism {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  35%,
+  55% {
+    opacity: 0.85;
+    transform: translate(var(--fringe));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+/* Light in the lines: while Git works, a glint runs up the main line, then round the branch
+   into the merge node. */
+.brand-glint {
+  stroke: #fff;
+  stroke-width: 1.1;
+}
+.brand-glint > * {
+  stroke-dasharray: 14 186;
+  stroke-dashoffset: 14;
+  opacity: 0.9;
+  animation: brand-glint 2.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+.brand-glint > .late {
+  animation-delay: 0.55s;
+}
+@keyframes brand-glint {
+  0% {
+    stroke-dashoffset: 14;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-fringe,
+  .brand-glint {
+    display: none;
+  }
 }
 .nav-item {
   position: relative;

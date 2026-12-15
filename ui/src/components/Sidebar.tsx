@@ -1,21 +1,11 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useConfig, useRepos } from '../hooks'
 import { useApp } from '../store'
-import {
-  ChevronDown,
-  ChevronRight,
-  Ellipsis,
-  FolderPlus,
-  GitPullRequest,
-  House,
-  Moon,
-  Pin,
-  Settings as SettingsIcon,
-  Sun,
-} from 'lucide-react'
+import { ChevronDown, ChevronRight, Ellipsis, FolderPlus, House, Moon, Pin, Settings as SettingsIcon, Sun } from 'lucide-react'
 import { useRepoMenu } from '../repoMenu'
 import { plainInput } from '../lib/inputProps'
 import { BusyDot } from './Busy'
+import { BrandMark } from './BrandMark'
 import { BranchName, StatusMark } from './Marks'
 import { needsAttention, railBranch, statusClass } from '../lib/git'
 import { useAddFolder } from '../lib/addFolder'
@@ -101,7 +91,7 @@ export function Sidebar() {
   return (
     <nav className="sidebar" aria-label="Repositories">
       <div className="brand">
-        <GitPullRequest className="brand-mark" aria-hidden />
+        <BrandMark />
         <span className="nav-label">Gitr</span>
         {/* Home: the dashboard, as an icon. A dot says something needs you, from anywhere in the app. */}
         <button
