@@ -1,5 +1,5 @@
-// End-to-end check against the real app: Settings. Editing marks them unsaved, Revert discards,
-// Save writes config.toml and survives a restart, bad numbers are clamped, Escape keeps the draft.
+// End-to-end check against the real app: Settings. Changes save themselves to config.toml (also
+// when you leave Settings straight after typing) and survive a restart; bad numbers are clamped.
 //
 // Usage (from the repo root, after `cargo build -p gitr`):  node tools/e2e/settings-flow.mjs
 // GITR_E2E_APP overrides the path of gitr.exe.
@@ -76,35 +76,25 @@ try {
   }
 
   await openSettings()
-  check('Save and Revert start disabled (nothing changed)', await E(`e.button('Save').disabled && e.button('Revert').disabled`))
+  check('there is no Save or Revert button', await E(`!e.button('Save') && !e.button('Revert')`))
 
-  // Edit the group name: Save enables and the sidebar flags unsaved settings after leaving.
-  await setField('input[aria-label="Group name"]', 'Renamed group')
-  await W(`!e.button('Save').disabled`, 'Save enabled')
-  check('editing enables Save and Revert', await E(`!e.button('Save').disabled && !e.button('Revert').disabled`))
-  await E(`document.querySelector('.home-button').click()`) // leave to the dashboard
-  await W(`!!document.querySelector('.nav-settings .unsaved')`, 'Unsaved marker')
-  check('leaving with edits flags Settings as Unsaved in the sidebar', true)
+  // A typed change saves itself once typing pauses.
+  await setField('input[aria-label="Group name"]', 'Saved group')
+  await W(`/Saved/.test(document.querySelector('.set-status')?.textContent ?? '')`, 'saved status', 20000)
+  check('a typed change is written to config.toml without Save', config().includes('name = "Saved group"'), config().split('\n').slice(0, 8).join(' | '))
+
+  // A change still waiting when you leave is saved too.
+  await setField('input[aria-label="Group name"]', 'Left group')
+  await E(`document.querySelector('.home-button').click()`) // leave to the dashboard at once
+  await sleep(1500)
+  check('leaving Settings saves a change typing had not saved yet', config().includes('name = "Left group"'))
   await openSettings()
-  check('the unsaved edit is still there when you come back', (await E(`document.querySelector('input[aria-label="Group name"]').value`)) === 'Renamed group')
-
-  // Revert discards.
-  await E(`e.click('Revert')`)
-  await W(`document.querySelector('input[aria-label="Group name"]').value === 'E2E'`, 'reverted')
-  check('Revert restores the saved value', true)
-  check('config.toml was not touched by Revert', config().includes('name = "E2E"'))
+  await setField('input[aria-label="Group name"]', 'Saved group')
+  await sleep(1500)
 
   // Bad numbers are clamped, not saved raw.
   await setField('.settings-body section#settings-discovery input[type=number]', '99')
-  await E(`document.activeElement?.blur(); document.querySelector('#settings-discovery input[type=number]').dispatchEvent(new Event('blur', { bubbles: true })); true`)
-  await sleep(300)
-
-  // Save a real change.
-  await setField('input[aria-label="Group name"]', 'Saved group')
-  await E(`e.click('Save')`)
-  await W(`[...document.querySelectorAll('.toast')].some((t) => /Settings saved/.test(t.textContent))`, 'saved toast', 20000)
-  check('Save writes the new name to config.toml', config().includes('name = "Saved group"'), config().split('\n').slice(0, 8).join(' | '))
-  check('Save leaves no "Unsaved" marker', !(await E(`!!document.querySelector('.nav-settings .unsaved')`)))
+  await sleep(1500)
   const depth = config().match(/scanDepth = (\d+)/)?.[1]
   check('an out-of-range scan depth was clamped before saving (max 8)', depth === undefined || Number(depth) <= 8, `scanDepth=${depth}`)
 

@@ -1,21 +1,11 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useConfig, useRepos } from '../hooks'
 import { useApp } from '../store'
-import {
-  ChevronDown,
-  ChevronRight,
-  Ellipsis,
-  FolderPlus,
-  GitPullRequest,
-  House,
-  Moon,
-  Pin,
-  Settings as SettingsIcon,
-  Sun,
-} from 'lucide-react'
+import { ChevronDown, ChevronRight, Ellipsis, FolderPlus, House, Moon, Pin, Settings as SettingsIcon, Sun } from 'lucide-react'
 import { useRepoMenu } from '../repoMenu'
 import { plainInput } from '../lib/inputProps'
 import { BusyDot } from './Busy'
+import { BrandMark } from './BrandMark'
 import { BranchName, StatusMark } from './Marks'
 import { needsAttention, railBranch, statusClass } from '../lib/git'
 import { useAddFolder } from '../lib/addFolder'
@@ -38,11 +28,6 @@ export function Sidebar() {
   const repoMenu = useRepoMenu()
   const folder = useAddFolder()
   const groupMenu = useGroupMenu()
-  // Settings edits that were left unsaved (see Settings.tsx).
-  const unsavedSettings = useApp((s) => {
-    const k = s.settingsDraft
-    return !!k && JSON.stringify({ ...k.draft, zoom: 0 }) !== JSON.stringify({ ...k.base, zoom: 0 })
-  })
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   // Repos that need the user, shown on the Dashboard item so it's visible from inside a repo.
   const urgent = useApp(
@@ -106,7 +91,7 @@ export function Sidebar() {
   return (
     <nav className="sidebar" aria-label="Repositories">
       <div className="brand">
-        <GitPullRequest className="brand-mark" aria-hidden />
+        <BrandMark />
         <span className="nav-label">Gitr</span>
         {/* Home: the dashboard, as an icon. A dot says something needs you, from anywhere in the app. */}
         <button
@@ -237,7 +222,6 @@ export function Sidebar() {
         >
           <SettingsIcon className="ico" aria-hidden />
           <span className="nav-label">Settings</span>
-          {unsavedSettings && <span className="badge dirty unsaved">Unsaved</span>}
         </button>
         <ThemeToggle />
       </div>

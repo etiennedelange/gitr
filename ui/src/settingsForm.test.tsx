@@ -53,33 +53,34 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('settings form', () => {
-  it('keeps unsaved edits when you leave Settings and come back', async () => {
+  it('saves a typed change once typing pauses, without a Save button', async () => {
+    mount(newClient())
+    fireEvent.change(await screen.findByLabelText('Group name'), { target: { value: 'Renamed' } })
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Revert' })).toBeNull()
+    expect(api.saveConfig).not.toHaveBeenCalled()
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    expect(api.saveConfig).toHaveBeenCalledTimes(1)
+    expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ groups: [{ id: 'g1', name: 'Renamed', roots: ['D:/w'] }] }))
+    expect(await screen.findByText('Saved')).toBeInTheDocument()
+  })
+
+  it('saves a change still waiting when you leave Settings', async () => {
     const client = newClient()
     const first = mount(client)
-    const name = await screen.findByLabelText('Group name')
-    fireEvent.change(name, { target: { value: 'Renamed' } })
+    fireEvent.change(await screen.findByLabelText('Group name'), { target: { value: 'Renamed' } })
     first.unmount()
+    await flush()
+    expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ groups: [{ id: 'g1', name: 'Renamed', roots: ['D:/w'] }] }))
     mount(client)
     expect(await screen.findByLabelText('Group name')).toHaveValue('Renamed')
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   })
 
   it("names each group's buttons after the group", async () => {
-    useApp.getState().setSettingsDraft(null)
     mount(newClient())
     const group = await screen.findByRole('group', { name: 'Work' })
     expect(within(group).getByRole('button', { name: 'Add folder to Work' })).toBeInTheDocument()
     expect(within(group).getByRole('button', { name: 'Remove group Work' })).toBeInTheDocument()
-  })
-
-  it('forgets the kept edits after Revert', async () => {
-    const client = newClient()
-    const first = mount(client)
-    fireEvent.change(await screen.findByLabelText('Group name'), { target: { value: 'Renamed' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Revert' }))
-    first.unmount()
-    mount(client)
-    expect(await screen.findByLabelText('Group name')).toHaveValue('Work')
   })
 
   it('lets you type a comma to start the next excluded folder', async () => {
@@ -88,8 +89,7 @@ describe('settings form', () => {
     fireEvent.change(input, { target: { value: 'node_modules, ' } })
     expect(input).toHaveValue('node_modules, ')
     fireEvent.change(input, { target: { value: 'node_modules, dist' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await flush()
+    await act(() => new Promise((r) => setTimeout(r, 600)))
     expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ excludes: ['node_modules', 'dist'] }))
   })
 
@@ -105,24 +105,28 @@ describe('settings form', () => {
     expect(depth).toHaveValue(5)
   })
 
-  it('saves an out-of-range number clamped, even when Save is clicked before the field blurs', async () => {
+  it('saves an out-of-range number clamped, even before the field blurs', async () => {
     mount(newClient())
     const depth = await screen.findByLabelText('Scan depth')
     fireEvent.change(depth, { target: { value: '99' } })
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+    await act(() => new Promise((r) => setTimeout(r, 600)))
     expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ scanDepth: 8 }))
   })
 
-  it('will not save a group without a name', async () => {
+  it('keeps a group its last name while the name field is empty, and puts it back on blur', async () => {
     mount(newClient())
-    fireEvent.change(await screen.findByLabelText('Group name'), { target: { value: '  ' } })
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-    expect(screen.getByText('Name every group before saving.')).toBeInTheDocument()
+    const name = await screen.findByLabelText('Group name')
+    fireEvent.change(name, { target: { value: '  ' } })
+    fireEvent.change(screen.getByLabelText('Scan depth'), { target: { value: '5' } })
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    expect(api.saveConfig).toHaveBeenCalledWith(
+      expect.objectContaining({ scanDepth: 5, groups: [{ id: 'g1', name: 'Work', roots: ['D:/w'] }] }),
+    )
+    fireEvent.blur(name)
+    expect(name).toHaveValue('Work')
   })
 
   it('offers no group colour, since groups are told apart by name', async () => {
-    useApp.setState({ settingsDraft: null })
     mount(newClient())
     await screen.findByLabelText('Group name')
     expect(screen.queryByRole('radiogroup')).toBeNull()

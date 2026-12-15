@@ -89,7 +89,6 @@ const summary: RepoSummary = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  useApp.setState({ settingsDraft: null })
   repos = [
     { path: 'D:/w/alpha', name: 'alpha', groupId: 'g1' },
     { path: 'D:/p/zeta', name: 'zeta', groupId: 'g2' },
@@ -243,23 +242,6 @@ describe('git banner', () => {
     expect(copyText).toHaveBeenCalled()
     expect(useApp.getState().toasts.at(-1)?.message).toBe('Copied')
     expect(api.gitInfo).toHaveBeenCalled()
-  })
-})
-
-describe('unsaved settings', () => {
-  const cfg = (name: string) => ({ ...config, groups: [{ id: 'g1', name, roots: ['D:/w'] }] }) as Config
-
-  it('flags Settings in the sidebar while edits are waiting', async () => {
-    useApp.setState({ settingsDraft: { base: cfg('Work'), draft: cfg('Renamed') } })
-    wrap(<Sidebar />)
-    expect(await screen.findByText('Unsaved')).toBeInTheDocument()
-  })
-
-  it('does not flag it when the kept draft equals what is saved', async () => {
-    useApp.setState({ settingsDraft: { base: cfg('Work'), draft: cfg('Work') } })
-    wrap(<Sidebar />)
-    await screen.findByText('alpha')
-    expect(screen.queryByText('Unsaved')).toBeNull()
   })
 })
 

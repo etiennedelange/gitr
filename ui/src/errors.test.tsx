@@ -272,7 +272,7 @@ describe('finding git', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Browse…' })))
     expect(field.value).toBe('D:/tools/git/cmd/git.exe')
     const calls = vi.mocked(api.gitInfo).mock.calls.length
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+    await act(() => new Promise((r) => setTimeout(r, 20)))
     expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ gitPath: 'D:/tools/git/cmd/git.exe' }))
     expect(vi.mocked(api.gitInfo).mock.calls.length).toBeGreaterThan(calls)
   })

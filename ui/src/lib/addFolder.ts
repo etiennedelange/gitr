@@ -41,7 +41,7 @@ export const pickFolder = async () => {
 /**
  * Adds a folder of repositories from anywhere in the app: as a new group named after the folder,
  * or to an existing group. Saves the settings straight away and rescans, so the repositories
- * appear without a trip to Settings. Unsaved Settings edits keep the new folder too.
+ * appear without a trip to Settings.
  */
 export function useAddFolder() {
   const qc = useQueryClient()
@@ -80,11 +80,6 @@ export function useAddFolder() {
     try {
       await api.saveConfig(next)
       qc.setQueryData(['config'], next)
-      // Edits left unsaved in Settings carry the new folder, so a later Save doesn't drop it. The
-      // base must be the cached object itself: Settings only resumes a draft whose base is.
-      const draft = useApp.getState().settingsDraft
-      const base = qc.getQueryData<Config>(['config']) ?? next
-      useApp.getState().setSettingsDraft(draft ? { base, draft: withFolder(draft.draft) } : null)
     } catch (e) {
       notifyError(e)
       setPending(false)
@@ -113,7 +108,7 @@ export function useAddFolder() {
 /**
  * Takes a folder out of a group, or a whole group out of Gitr, from anywhere in the app. Asks
  * first; nothing on disk is touched. A group left with no folders goes too. Saves straight away
- * and rescans, as adding does, and unsaved Settings edits lose the same folder.
+ * and rescans, as adding does.
  */
 export function useRemoveFolder() {
   const qc = useQueryClient()
@@ -146,10 +141,6 @@ export function useRemoveFolder() {
     try {
       await api.saveConfig(next)
       qc.setQueryData(['config'], next)
-      const draft = useApp.getState().settingsDraft
-      // The base must be the cached object itself: Settings only resumes a draft whose base is.
-      const base = qc.getQueryData<Config>(['config']) ?? next
-      useApp.getState().setSettingsDraft(draft ? { base, draft: without(draft.draft) } : null)
     } catch (e) {
       notifyError(e)
       return

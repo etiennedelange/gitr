@@ -48,7 +48,7 @@ beforeEach(() => {
   qc.setQueryData(['config'], config)
   qc.setQueryData(['repos'], repos)
   rescanned = repos
-  useApp.setState({ toasts: [], settingsDraft: null, view: { kind: 'dashboard' } })
+  useApp.setState({ toasts: [], view: { kind: 'dashboard' } })
   vi.clearAllMocks()
 })
 afterEach(cleanup)
@@ -79,18 +79,12 @@ describe('removing folders and groups from the main view', () => {
     expect(api.saveConfig).not.toHaveBeenCalled()
   })
 
-  it('goes back to the dashboard when the open repository went with it, and keeps Settings edits in step', async () => {
+  it('goes back to the dashboard when the open repository went with it', async () => {
     useApp.setState({ view: { kind: 'repo', path: 'D:\\Home\\notes' } })
-    const draft = { ...config, scanDepth: 5 } as Config
-    useApp.setState({ settingsDraft: { base: config, draft } })
     rescanned = repos.filter((x) => x.groupId !== 'h')
     const r = mount()
     await act(() => r.current.remove('h'))
     expect(useApp.getState().view).toEqual({ kind: 'dashboard' })
-    const kept = useApp.getState().settingsDraft!
-    expect(kept.base).toBe(qc.getQueryData(['config']))
-    expect(kept.draft.scanDepth).toBe(5)
-    expect(kept.draft.groups.map((g) => g.name)).toEqual(['Work'])
   })
 })
 

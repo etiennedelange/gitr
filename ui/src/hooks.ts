@@ -91,6 +91,7 @@ export function useBatch() {
 export function useRescan() {
   const qc = useQueryClient()
   return useMutation({
+    mutationKey: ['rescan'],
     mutationFn: async () => {
       const repos = await api.rescanRepos()
       qc.setQueryData(['repos'], repos)
