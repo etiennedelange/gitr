@@ -119,7 +119,9 @@ describe('settings form', () => {
     fireEvent.change(name, { target: { value: '  ' } })
     fireEvent.change(screen.getByLabelText('Scan depth'), { target: { value: '5' } })
     await act(() => new Promise((r) => setTimeout(r, 600)))
-    expect(api.saveConfig).toHaveBeenCalledWith(expect.objectContaining({ scanDepth: 5, groups: [{ id: 'g1', name: 'Work', roots: ['D:/w'] }] }))
+    expect(api.saveConfig).toHaveBeenCalledWith(
+      expect.objectContaining({ scanDepth: 5, groups: [{ id: 'g1', name: 'Work', roots: ['D:/w'] }] }),
+    )
     fireEvent.blur(name)
     expect(name).toHaveValue('Work')
   })
