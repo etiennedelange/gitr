@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.17] - 2026-12-15
+
 ### Added
 - **Remove folders and groups from the main view.** Right-click a group in the sidebar or on the dashboard, or use the … button that appears when you point at it, to remove one of its folders or the whole group. Gitr asks first, says how many repositories stop being listed, and deletes nothing from disk. Settings isn't needed any more.
 
