@@ -90,6 +90,9 @@ const SCENES = {
     rightClick: '.fname >> text=InvoiceExporter.cs',
     choose: 'Discard…',
   },
+  // `click` is not a preview parameter: it clicks that element, here to open a dropdown or a button's menu.
+  select: { scenario: 'default', click: '[role="combobox"][aria-label="Sort by"]' },
+  'group-menu': { scenario: 'default', view: 'repo', repo: 'billing-service', click: '.sidebar .group-more' },
   // `wait` is not a preview parameter: the update check runs 5 s after startup.
   update: { scenario: 'default', update: 'available', wait: 5800 },
 }
@@ -104,7 +107,7 @@ const LOOK = {
   midnight: { glows: ['#2c3a66', '#4a3a80'], base: '#0b0e16' },
 }
 
-async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, hover, rightClick, choose, ...params }, out) {
+async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, hover, rightClick, choose, click, ...params }, out) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 })
   if (diff) await ctx.addInitScript((mode) => localStorage.setItem('diffMode', mode), diff)
   if (extent) await ctx.addInitScript((e) => localStorage.setItem('diffExtent', e), extent)
@@ -125,7 +128,10 @@ async function captureRaw(browser, url, theme, { diff, extent, layout, section, 
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
   }
-  if (rightClick) {
+  if (click) {
+    await page.click(click, { force: true })
+    await page.waitForTimeout(400)
+  } else if (rightClick) {
     await page.click(rightClick, { button: 'right' })
     if (choose) await page.click(`.context-menu [role="menuitem"]:has-text("${choose}")`)
     await page.waitForTimeout(400)

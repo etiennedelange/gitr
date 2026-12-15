@@ -117,4 +117,33 @@ describe('in-app context menu', () => {
     fireEvent.mouseDown(screen.getByText('elsewhere'))
     expect(screen.queryByRole('menu')).toBeNull()
   })
+
+  it('opens below the button that opened it, not at the last right-click', async () => {
+    render(
+      <>
+        <button onClick={() => void showMenu([{ kind: 'item', id: 'a', text: 'Add folder', enabled: true, action: () => {} }])}>
+          more
+        </button>
+        <ContextMenu />
+      </>,
+    )
+    // An earlier right-click elsewhere must not decide where this menu goes.
+    fireEvent.contextMenu(document.body, { clientX: 5, clientY: 5 })
+    const button = screen.getByText('more')
+    button.getBoundingClientRect = () => ({
+      left: 200,
+      right: 228,
+      top: 300,
+      bottom: 324,
+      width: 28,
+      height: 24,
+      x: 200,
+      y: 300,
+      toJSON: () => ({}),
+    })
+    await act(async () => fireEvent.click(button))
+    const menu = screen.getByRole('menu')
+    expect(menu.style.left).toBe('200px')
+    expect(menu.style.top).toBe('328px')
+  })
 })

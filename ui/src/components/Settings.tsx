@@ -9,6 +9,7 @@ import { setDiffSpotlight, useDiffSpotlight } from '../experiments'
 import type { Config, Group } from '../types'
 import { plainInput } from '../lib/inputProps'
 import { saveThemePref, useTheme, type ThemePref } from '../theme'
+import { Select } from './Select'
 import { folderName, pickFolder } from '../lib/addFolder'
 
 const SECTIONS = [
@@ -577,15 +578,16 @@ function SettingsForm({ saved }: { saved: Config }) {
                     </>
                   }
                   control={({ id, hintId }) => (
-                    <select
+                    <Select<Config['divergedStrategy']>
                       id={id}
                       aria-describedby={hintId}
                       value={draft.divergedStrategy}
-                      onChange={(e) => update({ divergedStrategy: e.target.value as Config['divergedStrategy'] })}
-                    >
-                      <option value="rebase">Rebase my commits onto the remote</option>
-                      <option value="merge">Merge the remote into my branch</option>
-                    </select>
+                      onChange={(v) => update({ divergedStrategy: v })}
+                      options={[
+                        { value: 'rebase', label: 'Rebase my commits onto the remote' },
+                        { value: 'merge', label: 'Merge the remote into my branch' },
+                      ]}
+                    />
                   )}
                 />
               </div>
@@ -614,22 +616,19 @@ function SettingsForm({ saved }: { saved: Config }) {
                     )
                   }
                   control={({ id, hintId }) => (
-                    <select
+                    <Select
                       id={id}
                       aria-describedby={hintId}
                       value={draft.copilotModel ?? ''}
-                      onChange={(e) => update({ copilotModel: e.target.value || null })}
-                    >
-                      <option value="">Default</option>
-                      {models.data?.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}
-                        </option>
-                      ))}
-                      {draft.copilotModel && !models.data?.some((m) => m.id === draft.copilotModel) && (
-                        <option value={draft.copilotModel}>{draft.copilotModel}</option>
-                      )}
-                    </select>
+                      onChange={(v) => update({ copilotModel: v || null })}
+                      options={[
+                        { value: '', label: 'Default' },
+                        ...(models.data?.map((m) => ({ value: m.id, label: m.name })) ?? []),
+                        ...(draft.copilotModel && !models.data?.some((m) => m.id === draft.copilotModel)
+                          ? [{ value: draft.copilotModel, label: draft.copilotModel }]
+                          : []),
+                      ]}
+                    />
                   )}
                 />
                 <Row
