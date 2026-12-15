@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-15
+
 ### Changed
 - **Dropdowns in Gitr's own style.** The Group and Sort choices on the dashboard and the pull and Copilot model choices in Settings open a list drawn by Gitr in the current theme, with a tick by the current choice, instead of the Windows list. The keyboard works as before: Up and Down change the choice, Alt+Down or Enter opens the list, and typing jumps to a match.
 
