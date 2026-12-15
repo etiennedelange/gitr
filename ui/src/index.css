@@ -3055,8 +3055,12 @@ button.ai.generating .ico {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--s4) var(--s4) 0;
+  /* No padding on top: a sticky head sticks inside the padding, leaving code showing above it. */
+  padding: 0 var(--s4);
   background: var(--bg);
+}
+.stack-body > :first-child {
+  margin-top: var(--s4);
 }
 .stack-body:focus-visible {
   outline: 2px solid var(--focus);
@@ -3080,11 +3084,19 @@ button.ai.generating .ico {
   /* Clips the code to the rounded corners without becoming a scroll container (the head stays sticky). */
   overflow: clip;
 }
-.stack-card.active {
-  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+/* The file selected in the list: its head is filled like the list's selected row, with the accent bar. */
+.stack-card.active .stack-card-head {
+  background: var(--sel);
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
-    var(--shadow-card);
+    inset 3px 0 0 var(--accent),
+    0 1px 0 var(--line),
+    0 6px 10px -8px rgb(0 0 0 / 0.35);
+}
+.stack-card.active .stack-card-head .diff-file {
+  color: var(--sel-ink);
+}
+.stack-card.active .stack-card-head .diff-dir {
+  color: color-mix(in oklab, var(--sel-ink) 65%, transparent);
 }
 .stack-card-head {
   position: sticky;
@@ -3095,13 +3107,15 @@ button.ai.generating .ico {
   gap: var(--s3);
   height: 36px;
   padding: 0 var(--s3) 0 var(--s2);
-  border-bottom: 1px solid var(--line);
-  border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+  /* Square: the card's own corners round its top. Stuck at the pane's top the head spans the
+     card edge to edge, with a soft shadow over the code scrolling under it. */
   background: var(--code-head);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 6px 10px -8px rgb(0 0 0 / 0.35);
 }
 .stack-card.folded .stack-card-head {
-  border-bottom: 0;
-  border-radius: calc(var(--r-lg) - 1px);
+  box-shadow: none;
 }
 .stack-card-head button.fold {
   width: var(--ctl-xs);
@@ -4974,4 +4988,52 @@ dialog::backdrop {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   background: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+
+/* ---------------------------------------------------------------- group menus */
+/* A group's menu button: on the heading's right, in place of the count while pointed at. */
+button.group-more {
+  position: absolute;
+  /* The heading's top margin collapses through the group, so the group starts where the heading does. */
+  top: 2px;
+  right: 2px;
+  width: var(--ctl-xs);
+  height: var(--ctl-xs);
+  color: var(--ink-3);
+  opacity: 0;
+}
+.group:has(> .group-head:hover) > .group-more,
+.group-more:hover,
+.group-more:focus-visible {
+  opacity: 1;
+}
+.group:has(> .group-head:hover) > .group-head .count,
+.group:has(> .group-more:hover) > .group-head .count {
+  visibility: hidden;
+}
+.group-more:hover:not(:disabled) {
+  background: var(--rail-hover);
+  color: var(--ink);
+}
+/* The dashboard's group bands carry the same menu, shown on hover. */
+button.band-more {
+  width: 22px;
+  height: 22px;
+  align-self: center;
+  color: var(--ink-3);
+  opacity: 0;
+}
+.band-more .ico {
+  width: 14px;
+  height: 14px;
+}
+.card-band:hover .band-more,
+.band:hover .band-more,
+.band-more:focus-visible {
+  opacity: 1;
+}
+@media (max-width: 1099px) {
+  .group-more {
+    display: none;
+  }
 }

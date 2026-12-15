@@ -1,15 +1,25 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useConfig, useRepos } from '../hooks'
 import { useApp } from '../store'
-import { ChevronDown, ChevronRight, FolderPlus, GitPullRequest, House, Moon, Pin, Settings as SettingsIcon, Sun } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronRight,
+  Ellipsis,
+  FolderPlus,
+  GitPullRequest,
+  House,
+  Moon,
+  Pin,
+  Settings as SettingsIcon,
+  Sun,
+} from 'lucide-react'
 import { useRepoMenu } from '../repoMenu'
 import { plainInput } from '../lib/inputProps'
 import { BusyDot } from './Busy'
 import { BranchName, StatusMark } from './Marks'
 import { needsAttention, railBranch, statusClass } from '../lib/git'
 import { useAddFolder } from '../lib/addFolder'
-import { groupMenu } from '../lib/menus'
-import { showMenu } from '../nativeMenu'
+import { useGroupMenu } from '../groupMenu'
 import { darkTheme, isDark, saveThemePref, useTheme } from '../theme'
 import { usePins } from '../pins'
 import type { RepoEntry, RepoSummary } from '../types'
@@ -27,6 +37,7 @@ export function Sidebar() {
   const [filter, setFilter] = useState('')
   const repoMenu = useRepoMenu()
   const folder = useAddFolder()
+  const groupMenu = useGroupMenu()
   // Settings edits that were left unsaved (see Settings.tsx).
   const unsavedSettings = useApp((s) => {
     const k = s.settingsDraft
@@ -156,13 +167,7 @@ export function Sidebar() {
               title={g.name}
               aria-expanded={filtering || !collapsed[g.id]}
               onClick={() => setCollapsed((c) => ({ ...c, [g.id]: !c[g.id] }))}
-              onContextMenu={(e) => {
-                e.preventDefault()
-                if (g.id === PINNED) return
-                void showMenu(
-                  groupMenu({ name: g.name }, { addFolder: () => void folder.add(g.id), settings: () => setView({ kind: 'settings' }) }),
-                )
-              }}
+              onContextMenu={(e) => (g.id === PINNED ? e.preventDefault() : groupMenu(g.id)(e))}
             >
               {collapsed[g.id] && !filtering ? (
                 <ChevronRight className="chevron" aria-hidden />
@@ -173,6 +178,19 @@ export function Sidebar() {
               <span className="group-name">{g.name}</span>
               <span className="count">{g.repos.length}</span>
             </button>
+            {/* The group's menu (add or remove folders, remove the group) without a right-click. */}
+            {g.id !== PINNED && (
+              <button
+                className="icon group-more"
+                // A pointer shortcut: the heading itself opens the same menu (right-click, Menu key).
+                tabIndex={-1}
+                aria-hidden
+                title="Add or remove folders"
+                onClick={(e) => groupMenu(g.id)(e)}
+              >
+                <Ellipsis className="ico" aria-hidden />
+              </button>
+            )}
             {(filtering || !collapsed[g.id]) &&
               g.repos.map((r) => {
                 const s = summaries[r.path]

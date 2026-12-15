@@ -26,7 +26,7 @@ import { SignInBanner } from './SignInBanner'
 import { AttentionBanner } from './AttentionBanner'
 import { BranchName, CountChips, Divergence, StatusMark } from './Marks'
 import { useLayout, type DashboardView } from '../layout'
-import { DashboardCards, cardAbove, type CardSection } from './DashboardCards'
+import { BandMenuButton, DashboardCards, cardAbove, useBandMenu, type CardSection } from './DashboardCards'
 import { RepoStatusText } from './RepoStatusText'
 import type { BatchProgress, RepoSummary } from '../types'
 
@@ -52,6 +52,7 @@ export function Dashboard() {
   const batch = useBatch()
   const running = useBatchRunning()
   const repoMenu = useRepoMenu()
+  const bandMenu = useBandMenu()
   const rescan = useRescan()
   const folder = useAddFolder()
   // Kept in the store so they survive a trip into a repo and back.
@@ -471,9 +472,15 @@ export function Dashboard() {
               }
               if (it.kind === 'band') {
                 return (
-                  <div key={'band:' + it.key} className={`band ${v.index === 0 ? 'first' : ''}`} style={place}>
+                  <div
+                    key={'band:' + it.key}
+                    className={`band ${v.index === 0 ? 'first' : ''}`}
+                    style={place}
+                    onContextMenu={bandMenu(it.key)}
+                  >
                     <span className="band-label">{it.label}</span>
                     <span className="band-count">{it.count}</span>
+                    <BandMenuButton band={it.key} label={it.label} />
                     {it.summary && <span className="band-summary">{it.summary}</span>}
                   </div>
                 )

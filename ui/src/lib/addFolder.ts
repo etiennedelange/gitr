@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { open } from '@tauri-apps/plugin-dialog'
+import { ask, open } from '@tauri-apps/plugin-dialog'
 import { api } from '../api'
 import { notifyError, useRescan } from '../hooks'
 import { useApp } from '../store'
@@ -107,4 +107,61 @@ export function useAddFolder() {
   }
 
   return { add, pending: pending || rescan.isPending }
+}
+
+/**
+ * Takes a folder out of a group, or a whole group out of Gitr, from anywhere in the app. Asks
+ * first; nothing on disk is touched. A group left with no folders goes too. Saves straight away
+ * and rescans, as adding does, and unsaved Settings edits lose the same folder.
+ */
+export function useRemoveFolder() {
+  const qc = useQueryClient()
+  const rescan = useRescan()
+
+  /** Removes `root` from the group `groupId`, or the whole group when `root` is left out. */
+  const remove = async (groupId: string, root?: string) => {
+    const saved = qc.getQueryData<Config>(['config'])
+    const group = saved?.groups.find((g) => g.id === groupId)
+    if (!saved || !group) return
+    const whole = !root || group.roots.length <= 1
+    const count = (qc.getQueryData<RepoEntry[]>(['repos']) ?? []).filter(
+      (r) => r.groupId === groupId && (whole || norm(r.path) === norm(root ?? '') || norm(r.path).startsWith(norm(root ?? '') + '\\')),
+    ).length
+    const listed = count ? `Its ${count} ${count === 1 ? 'repository is' : 'repositories are'} no longer listed. ` : ''
+    const question = whole
+      ? `Remove ${group.name} from Gitr? ${listed}Nothing is deleted from disk.`
+      : `Remove ${root} from ${group.name}? ${listed}Nothing is deleted from disk.`
+    const title = whole ? 'Remove group' : 'Remove folder'
+    if (!(await ask(question, { title, kind: 'warning', okLabel: 'Remove', cancelLabel: 'Keep' }))) return
+    const without = (c: Config): Config => ({
+      ...c,
+      groups: whole
+        ? c.groups.filter((g) => g.id !== groupId)
+        : c.groups.map((g) => (g.id === groupId ? { ...g, roots: g.roots.filter((r) => r !== root) } : g)),
+    })
+    // The settings as they are now: the dialog was open a while.
+    const current = qc.getQueryData<Config>(['config']) ?? saved
+    const next = without(current)
+    try {
+      await api.saveConfig(next)
+      qc.setQueryData(['config'], next)
+      const draft = useApp.getState().settingsDraft
+      // The base must be the cached object itself: Settings only resumes a draft whose base is.
+      const base = qc.getQueryData<Config>(['config']) ?? next
+      useApp.getState().setSettingsDraft(draft ? { base, draft: without(draft.draft) } : null)
+    } catch (e) {
+      notifyError(e)
+      return
+    }
+    const app = useApp.getState()
+    const repos = await rescan.mutateAsync().catch(() => null)
+    // The open repository went with it: back to the dashboard.
+    if (repos && app.view.kind === 'repo') {
+      const open = app.view.path
+      if (!repos.some((r) => r.path === open)) useApp.getState().setView({ kind: 'dashboard' })
+    }
+    app.toast('info', whole ? `Removed ${group.name}` : `Removed ${folderName(root)} from ${group.name}`)
+  }
+
+  return { remove, pending: rescan.isPending }
 }

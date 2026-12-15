@@ -46,11 +46,21 @@ export function repoMenu(ctx: { summary?: RepoSummary; batchRunning: boolean; pi
 
 export interface GroupActions {
   addFolder: () => void
+  removeFolder: (root: string) => void
+  removeGroup: () => void
   settings: () => void
 }
 
-export function groupMenu(ctx: { name: string }, a: GroupActions): MenuEntry[] {
-  return [item('add-folder', `Add folder to ${ctx.name}…`, a.addFolder), sep, item('settings', 'Edit groups in Settings', a.settings)]
+/** A group's menu. With several folders, each can be removed on its own; with one, removing the group is the same thing. */
+export function groupMenu(ctx: { name: string; roots: string[] }, a: GroupActions): MenuEntry[] {
+  return [
+    item('add-folder', `Add folder to ${ctx.name}…`, a.addFolder),
+    sep,
+    ...(ctx.roots.length > 1 ? ctx.roots.map((r, i) => item(`remove-folder-${i}`, `Remove folder ${r}…`, () => a.removeFolder(r))) : []),
+    item('remove-group', `Remove ${ctx.name} from Gitr…`, a.removeGroup),
+    sep,
+    item('settings', 'Edit groups in Settings', a.settings),
+  ]
 }
 
 export interface FileActions {

@@ -3,6 +3,7 @@ import { api } from '../api'
 import { notifyError, useBatch, useBatchRunning } from '../hooks'
 import { useApp, type Fresh } from '../store'
 import { useRepoMenu } from '../repoMenu'
+import { useGroupMenu } from '../groupMenu'
 import { absoluteTime, relativeTime } from '../lib/time'
 import { needsAttention, statusClass, type Row } from '../lib/git'
 import { runPush } from '../lib/send'
@@ -75,14 +76,16 @@ interface Props {
 
 /** The dashboard as cards: compact ones in a dense grid, or detailed ones with the last commit. */
 export function DashboardCards({ view, sections, cursor, setCursor, grouped, groupNames }: Props) {
+  const bandMenu = useBandMenu()
   return (
     <>
       {sections.map((sec, i) => (
         <section key={sec.key} className="card-section" aria-label={sec.label}>
           {sec.label && (
-            <div className={`card-band ${i === 0 ? 'first' : ''}`}>
+            <div className={`card-band ${i === 0 ? 'first' : ''}`} onContextMenu={bandMenu(sec.key)}>
               <span className="band-label">{sec.label}</span>
               <span className="band-count">{sec.count}</span>
+              <BandMenuButton band={sec.key} label={sec.label} />
               {sec.summary && <span className="band-summary">{sec.summary}</span>}
             </div>
           )}
@@ -380,4 +383,23 @@ function IdleWord({ s }: { s: RepoSummary }) {
   if (parts.length) return <span className="muted">{parts.join(' · ')}</span>
   if (s.behind || s.ahead) return null
   return <span className="muted">Up to date</span>
+}
+
+/** A group band's menu, on right-click; other bands (attention, "Other") have none. */
+export function useBandMenu() {
+  const groupMenu = useGroupMenu()
+  return (band: string) => (e: { preventDefault(): void }) => {
+    if (band.startsWith('group:')) groupMenu(band.slice(6))(e)
+  }
+}
+
+/** The same menu from a button that shows on hover, so it can be found without a right-click. */
+export function BandMenuButton({ band, label }: { band: string; label: string }) {
+  const menu = useBandMenu()
+  if (!band.startsWith('group:')) return null
+  return (
+    <button className="icon band-more" aria-label={`${label} options`} title="Add or remove folders" onClick={menu(band)}>
+      <Ellipsis className="ico" aria-hidden />
+    </button>
+  )
 }

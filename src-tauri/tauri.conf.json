@@ -50,7 +50,7 @@
         "https://github.com/etiennedelange/gitr/releases/latest/download/latest.json"
       ],
       "windows": {
-        "installMode": "passive"
+        "installMode": "quiet"
       }
     }
   }
