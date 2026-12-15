@@ -11,7 +11,8 @@ const N = 3000
 
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})), emit: vi.fn() }))
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: vi.fn(), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({ ...(await orig<typeof import('./lib/confirm')>()), ask: vi.fn() }))
 vi.mock('./nativeMenu', () => ({ showMenu: vi.fn(), copyText: vi.fn() }))
 
 const name = (i: number) => `f${String(i).padStart(4, '0')}.ts`

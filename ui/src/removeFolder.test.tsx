@@ -5,7 +5,8 @@ import type React from 'react'
 import { useApp } from './store'
 import type { Config, RepoEntry } from './types'
 
-vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(), ask: vi.fn(() => Promise.resolve(true)) }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({ ...(await orig<typeof import('./lib/confirm')>()), ask: vi.fn(() => Promise.resolve(true)) }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
 
 let rescanned: RepoEntry[] = []
@@ -20,7 +21,7 @@ vi.mock('./api', () => ({
   asCmdError: () => null,
 }))
 
-const { ask } = await import('@tauri-apps/plugin-dialog')
+const { ask } = await import('./lib/confirm')
 const { api } = await import('./api')
 const { useRemoveFolder } = await import('./lib/addFolder')
 const { groupMenu } = await import('./lib/menus')

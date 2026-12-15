@@ -39,6 +39,14 @@ pub fn run() {
         .manage(watcher::FocusGate::default())
         .setup(|app| {
             let zoom = app.state::<state::AppState>().config().zoom;
+            // The window is built here rather than from the config alone, to turn on clipboard
+            // access: the in-app context menu's Paste reads the clipboard, which WebView2 would
+            // otherwise ask permission for.
+            if let Some(config) = app.config().app.windows.iter().find(|w| w.label == "main") {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), config)?
+                    .enable_clipboard_access()
+                    .build()?;
+            }
             if let Some(window) = app.get_webview_window("main") {
                 native::harden(&window);
                 let _ = window.set_zoom(zoom as f64 / 100.0);

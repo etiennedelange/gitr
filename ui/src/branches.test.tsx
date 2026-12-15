@@ -6,7 +6,11 @@ import { useApp } from './store'
 const PATH = 'C:/w/br'
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 const ask = vi.fn<(q: string, o?: unknown) => Promise<boolean>>()
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: (q: string, o?: unknown) => ask(q, o), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({
+  ...(await orig<typeof import('./lib/confirm')>()),
+  ask: (q: string, o?: unknown) => ask(q, o),
+}))
 const branch = (name: string, extra = {}) => ({
   name,
   remote: false,

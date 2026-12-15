@@ -7,16 +7,9 @@ import { useApp } from './store'
 import type { Branch, Config, RepoStatus } from './types'
 
 const menus: { items: { text?: string; item?: string; enabled?: boolean }[] }[] = []
-vi.mock('@tauri-apps/api/menu', () => ({
-  Menu: {
-    new: vi.fn(async (opts: { items: { text?: string; item?: string; enabled?: boolean }[] }) => {
-      menus.push(opts)
-      return { popup: vi.fn(() => Promise.resolve()) }
-    }),
-  },
-}))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: vi.fn(() => Promise.resolve(false)), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({ ...(await orig<typeof import('./lib/confirm')>()), ask: vi.fn(() => Promise.resolve(false)) }))
 
 const config: Config = {
   groups: [{ id: 'g', name: 'Work', roots: ['C:/w'] }],
@@ -72,6 +65,20 @@ const { Settings } = await import('./components/Settings')
 const { installNativeGuards, isEditable } = await import('./lib/nativeGuards')
 const { inputMenu } = await import('./lib/menus')
 const { showMenu } = await import('./nativeMenu')
+const { useContextMenu } = await import('./lib/contextMenu')
+// Every menu shown, in the shape the old native menu got: separators as { item: 'Separator' }.
+useContextMenu.subscribe((s) => {
+  if (!s.menu) return
+  menus.push({
+    items: s.menu.items.map((i) =>
+      i.kind === 'separator'
+        ? { item: 'Separator' }
+        : i.kind === 'predefined'
+          ? { text: i.text, item: i.item }
+          : { text: i.text, enabled: i.enabled },
+    ),
+  })
+})
 
 const wrap = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>)

@@ -10,7 +10,11 @@ const PATH = 'C:/w/keys'
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
 const ask = vi.fn<(q: string, o?: unknown) => Promise<boolean>>()
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: (q: string, o?: unknown) => ask(q, o), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({
+  ...(await orig<typeof import('./lib/confirm')>()),
+  ask: (q: string, o?: unknown) => ask(q, o),
+}))
 
 const file = (path: string) => ({ path, origPath: null, index: '.', worktree: 'M', untracked: false, conflicted: false })
 let files = [file('a.ts'), file('b.ts'), file('c.ts')]

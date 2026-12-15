@@ -79,6 +79,17 @@ const SCENES = {
   // A folder dragged onto the window, and one with no repository dropped.
   'drop-group': { scenario: 'default', drop: 'group' },
   'drop-rejected': { scenario: 'default', drop: 'rejected' },
+  // `rightClick` is not a preview parameter: it right-clicks that element, so its menu shows.
+  'context-menu': { scenario: 'default', view: 'repo', repo: 'billing-service', rightClick: '.sidebar >> text=reporting' },
+  // `choose` is not a preview parameter: it picks that item from the menu, here to show a confirmation.
+  confirm: {
+    scenario: 'default',
+    view: 'repo',
+    repo: 'billing-service',
+    file: 'InvoiceExporter.cs',
+    rightClick: '.fname >> text=InvoiceExporter.cs',
+    choose: 'Discard…',
+  },
   // `wait` is not a preview parameter: the update check runs 5 s after startup.
   update: { scenario: 'default', update: 'available', wait: 5800 },
 }
@@ -93,7 +104,7 @@ const LOOK = {
   midnight: { glows: ['#2c3a66', '#4a3a80'], base: '#0b0e16' },
 }
 
-async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, hover, ...params }, out) {
+async function captureRaw(browser, url, theme, { diff, extent, layout, section, find, wait, pins, hover, rightClick, choose, ...params }, out) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 })
   if (diff) await ctx.addInitScript((mode) => localStorage.setItem('diffMode', mode), diff)
   if (extent) await ctx.addInitScript((e) => localStorage.setItem('diffExtent', e), extent)
@@ -114,7 +125,11 @@ async function captureRaw(browser, url, theme, { diff, extent, layout, section, 
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
   }
-  if (hover) {
+  if (rightClick) {
+    await page.click(rightClick, { button: 'right' })
+    if (choose) await page.click(`.context-menu [role="menuitem"]:has-text("${choose}")`)
+    await page.waitForTimeout(400)
+  } else if (hover) {
     await page.hover(hover)
     await page.waitForTimeout(800)
   } else {

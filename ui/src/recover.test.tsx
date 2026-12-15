@@ -10,7 +10,11 @@ const PATH = 'C:/w/repo'
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
 const ask = vi.fn<(q: string, o?: unknown) => Promise<boolean>>()
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: (q: string, o?: unknown) => ask(q, o), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({
+  ...(await orig<typeof import('./lib/confirm')>()),
+  ask: (q: string, o?: unknown) => ask(q, o),
+}))
 
 const status: RepoStatus = {
   branch: 'main',

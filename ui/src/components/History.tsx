@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { ask } from '@tauri-apps/plugin-dialog'
+import { ask } from '../lib/confirm'
 import { ArrowUp, ChevronRight, Copy, GitBranch, GitMerge, History as HistoryIcon, RotateCcw, Tag, Undo2 } from 'lucide-react'
 import { api, errorMessage } from '../api'
 import { notifyError, useBusy } from '../hooks'

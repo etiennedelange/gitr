@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { CircleX, SquareTerminal, X } from 'lucide-react'
-import { ask } from '@tauri-apps/plugin-dialog'
+import { ask } from '../lib/confirm'
 import { api } from '../api'
 import { notifyError, useBusy } from '../hooks'
 import { runCommit, runPush } from '../lib/send'

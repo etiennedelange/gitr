@@ -10,7 +10,11 @@ const PATH = 'D:/Repos/work/api'
 vi.mock('@tauri-apps/api/menu', () => ({ Menu: { new: vi.fn(async () => ({ popup: vi.fn(() => Promise.resolve()) })) } }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})), emit: vi.fn() }))
 const ask = vi.fn<(q: string, o?: { okLabel?: string; title?: string }) => Promise<boolean>>()
-vi.mock('@tauri-apps/plugin-dialog', () => ({ ask: (q: string, o?: { okLabel?: string }) => ask(q, o), open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('./lib/confirm', async (orig) => ({
+  ...(await orig<typeof import('./lib/confirm')>()),
+  ask: (q: string, o?: { okLabel?: string }) => ask(q, o),
+}))
 vi.mock('./nativeMenu', () => ({ showMenu: vi.fn(), copyText: vi.fn(() => Promise.resolve()) }))
 // jsdom has no layout: render every row.
 vi.mock('@tanstack/react-virtual', () => ({
