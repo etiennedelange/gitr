@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-15
+
 ### Changed
 - **The Gitr mark comes alive.** While Git is working (a fetch, pull, commit or rescan that takes more than a moment), a glint of light runs along the mark's lines, finishing its pass when the work ends. Hovering the mark or the name splits warm and cool fringes out from behind it, like light through a prism. Both stay still when Windows is set to reduce animations.
 - **Settings save themselves.** There is no Save or Revert button any more: a switch, choice or folder change is saved the moment you make it, and typing is saved once you pause or leave Settings. The toolbar says "Saving…" and then "Saved". A group whose name you clear keeps its old name until you type a new one.
