@@ -1,7 +1,19 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useConfig, useRepos } from '../hooks'
 import { useApp } from '../store'
-import { ChevronDown, ChevronRight, Ellipsis, FolderPlus, House, Moon, Pin, Settings as SettingsIcon, Sun } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Ellipsis,
+  FolderPlus,
+  House,
+  Moon,
+  Pin,
+  Settings as SettingsIcon,
+  Sun,
+} from 'lucide-react'
 import { useRepoMenu } from '../repoMenu'
 import { plainInput } from '../lib/inputProps'
 import { BusyDot } from './Busy'
@@ -62,6 +74,11 @@ export function Sidebar() {
   const activeKeys = view.kind === 'repo' ? ['r:' + view.path, 'p:' + view.path] : []
   const tabStop = [focusKey, ...activeKeys, keys[0]].find((k) => k && keys.includes(k)) ?? null
 
+  // One button folds every group, then unfolds them. With some open it folds the rest.
+  const allCollapsed = groups.length > 0 && groups.every((g) => collapsed[g.id])
+  const foldLabel = allCollapsed ? 'Expand all groups' : 'Collapse all groups'
+  const FoldIcon = allCollapsed ? ChevronsUpDown : ChevronsDownUp
+
   const focusItem = (key: string | undefined) => {
     const items = treeRef.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []
     if (key)
@@ -121,6 +138,16 @@ export function Sidebar() {
             }
           }}
         />
+        <button
+          className="icon"
+          // Filtering holds every group open, so there is nothing to fold.
+          disabled={filtering || !groups.length}
+          onClick={() => setCollapsed(Object.fromEntries(groups.map((g) => [g.id, !allCollapsed])))}
+          aria-label={foldLabel}
+          title={foldLabel}
+        >
+          <FoldIcon className="ico" aria-hidden />
+        </button>
         <button
           className="icon add-folder"
           disabled={folder.pending || !config.data}

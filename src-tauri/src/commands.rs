@@ -945,10 +945,11 @@ pub enum OpenWith {
     Explorer,
     Terminal,
     VsCode,
+    VisualStudio,
 }
 
 #[tauri::command]
-pub fn open_with(app: AppHandle, state: State<'_, AppState>, path: String, app_kind: OpenWith) -> Res<()> {
+pub async fn open_with(app: AppHandle, state: State<'_, AppState>, path: String, app_kind: OpenWith) -> Res<()> {
     let repo = state.known_repo(&path)?;
     let spawn = |program: &str, args: &[&str]| {
         std::process::Command::new(program)
@@ -968,6 +969,11 @@ pub fn open_with(app: AppHandle, state: State<'_, AppState>, path: String, app_k
         // are found on PATH and in system folders only, never in `repo`.
         OpenWith::Terminal => spawn("wt.exe", &["-d", "."]).or_else(|_| spawn("powershell.exe", &[])),
         OpenWith::VsCode => spawn("code.cmd", &["."]),
+        // Runs vswhere and looks for a solution first, so off the async threads.
+        OpenWith::VisualStudio => tokio::task::spawn_blocking(move || crate::visual_studio::open(&repo))
+            .await
+            .map_err(|e| CmdError::msg(e.to_string()))?
+            .map_err(CmdError::msg),
     }
 }
 

@@ -92,6 +92,7 @@ const SCENES = {
   },
   // `click` is not a preview parameter: it clicks that element, here to open a dropdown or a button's menu.
   select: { scenario: 'default', click: '[role="combobox"][aria-label="Sort by"]' },
+  'sidebar-collapsed': { scenario: 'default', view: 'repo', repo: 'billing-service', click: '[aria-label="Collapse all groups"]' },
   'group-menu': { scenario: 'default', view: 'repo', repo: 'billing-service', click: '.sidebar .group-more' },
   // `wait` is not a preview parameter: the update check runs 5 s after startup.
   update: { scenario: 'default', update: 'available', wait: 5800 },

@@ -123,6 +123,7 @@ describe('native context menus', () => {
       'Open in Explorer',
       'Open in Terminal',
       'Open in VS Code',
+      'Open in Visual Studio',
       'Open in browser',
       'Separator',
       'Copy path',

@@ -27,7 +27,7 @@ Four claims, held together:
 
 ## Operating Context
 
-- Open all day beside an editor (VS Code) and a terminal; Gitr hands off to both ("Open in VS Code", "Open terminal here").
+- Open all day beside an editor (VS Code or Visual Studio) and a terminal; Gitr hands off to them ("Open in VS Code", "Open in Visual Studio", "Open terminal here").
 - Repositories are found by pointing at root folders ("workspace groups"); repos are discovered automatically and grouped in the sidebar.
 - Remotes are Azure DevOps and GitHub; links open the repo, branch, commit or a new pull request there.
 - Sign-in goes through Git Credential Manager and SSH; Gitr batches sign-in so bulk fetches don't open a pile of windows.

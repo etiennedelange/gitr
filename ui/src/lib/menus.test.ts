@@ -41,6 +41,7 @@ const repoActions = () => ({
   explorer: vi.fn(),
   terminal: vi.fn(),
   vsCode: vi.fn(),
+  visualStudio: vi.fn(),
   browser: vi.fn(),
   copyPath: vi.fn(),
 })
@@ -64,6 +65,7 @@ describe('repoMenu', () => {
       'Open in Explorer',
       'Open in Terminal',
       'Open in VS Code',
+      'Open in Visual Studio',
       'Open in browser',
       '---',
       'Copy path',
@@ -102,6 +104,7 @@ describe('repoMenu', () => {
       explorer: 'explorer',
       terminal: 'terminal',
       vsCode: 'vscode',
+      visualStudio: 'visual-studio',
       browser: 'browser',
       copyPath: 'copy-path',
     } as const

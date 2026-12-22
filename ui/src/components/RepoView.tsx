@@ -175,6 +175,7 @@ export function RepoView({ path }: { path: string }) {
     { label: 'Explorer', onSelect: () => api.openWith(path, 'explorer').catch(notifyError) },
     { label: 'Terminal', onSelect: () => api.openWith(path, 'terminal').catch(notifyError) },
     { label: 'VS Code', onSelect: () => api.openWith(path, 'vsCode').catch(notifyError) },
+    { label: 'Visual Studio', onSelect: () => api.openWith(path, 'visualStudio').catch(notifyError) },
   ]
 
   // Beside the branch it syncs by default, close to where the mouse works; press and hold to move it.
