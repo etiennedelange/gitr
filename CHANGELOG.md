@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-22
+
 ### Added
 - **Open in Visual Studio.** Next to Open in VS Code: on the dashboard's rows and cards, in a repository's right-click menu and in its Open menu. Gitr finds the newest installed Visual Studio (2017 or later) and opens the repository's solution, or its folder when it has none or several.
 - **Collapse all groups.** A button beside the sidebar's filter folds every group in one click; once all are folded, it unfolds them.
