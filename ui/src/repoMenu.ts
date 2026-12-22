@@ -29,6 +29,7 @@ export function useRepoMenu() {
           explorer: () => void api.openWith(path, 'explorer').catch(notifyError),
           terminal: () => void api.openWith(path, 'terminal').catch(notifyError),
           vsCode: () => void api.openWith(path, 'vsCode').catch(notifyError),
+          visualStudio: () => void api.openWith(path, 'visualStudio').catch(notifyError),
           browser: () => void api.openRemote(path, { kind: 'repo' }).catch(notifyError),
           copyPath: () => void copyText(path),
         },

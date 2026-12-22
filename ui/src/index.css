@@ -1746,7 +1746,7 @@ body.resizing-y * {
   display: grid;
   grid-template-columns:
     16px minmax(140px, 1.15fr) minmax(130px, 1.1fr) 112px 60px
-    minmax(150px, 1.6fr) 88px;
+    minmax(150px, 1.6fr) 116px;
   align-items: center;
   gap: var(--s5);
   padding: 0 var(--s4) 0 var(--s7);
@@ -1978,7 +1978,7 @@ button.link.attention-more {
   color: var(--red-ink);
 }
 
-/* Row tools: Pull, VS Code, more. Shown for the row under the pointer or the cursor. */
+/* Row tools: Pull, VS Code, Visual Studio, more. Shown for the row under the pointer or the cursor. */
 .row-tools {
   display: flex;
   justify-content: flex-end;
@@ -5069,7 +5069,7 @@ button.select .chev {
     display: none;
   }
   .rail-tools {
-    justify-content: center;
+    flex-direction: column;
     margin: var(--s2) var(--s3);
   }
   .rail-tools button.icon {

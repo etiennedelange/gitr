@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  AppWindow,
   Cloud,
   CloudDownload,
   Code,
@@ -543,6 +544,18 @@ export function Dashboard() {
                       }}
                     >
                       <Code className="ico" aria-hidden />
+                    </button>
+                    <button
+                      className="icon"
+                      tabIndex={-1}
+                      title="Open in Visual Studio"
+                      aria-label={`Open ${repo.name} in Visual Studio`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        api.openWith(repo.path, 'visualStudio').catch(notifyError)
+                      }}
+                    >
+                      <AppWindow className="ico" aria-hidden />
                     </button>
                     <button
                       className="icon"

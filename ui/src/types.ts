@@ -185,7 +185,7 @@ export interface ModelInfo {
   name: string
 }
 
-export type OpenWith = 'explorer' | 'terminal' | 'vsCode'
+export type OpenWith = 'explorer' | 'terminal' | 'vsCode' | 'visualStudio'
 
 /** Backend busy state of a repo: the running operation (e.g. "committing"), or null when idle. */
 export interface RepoBusy {

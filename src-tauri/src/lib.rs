@@ -11,6 +11,7 @@ mod recycle;
 mod state;
 mod update;
 mod watcher;
+mod visual_studio;
 
 use tauri::{Emitter, Manager};
 

@@ -124,6 +124,27 @@ describe('sidebar filter', () => {
   })
 })
 
+describe('sidebar collapse all', () => {
+  it('folds every group, then unfolds them', async () => {
+    wrap(<Sidebar />)
+    await screen.findByText('alpha')
+    fireEvent.click(screen.getByRole('button', { name: /Work/ })) // one already folded
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all groups' }))
+    expect(screen.queryByText('alpha')).toBeNull()
+    expect(screen.queryByText('zeta')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all groups' }))
+    expect(screen.getByText('alpha')).toBeInTheDocument()
+    expect(screen.getByText('zeta')).toBeInTheDocument()
+  })
+
+  it('is off while filtering, which holds the groups open', async () => {
+    wrap(<Sidebar />)
+    await screen.findByText('alpha')
+    fireEvent.change(screen.getByPlaceholderText('Filter repositories…'), { target: { value: 'alp' } })
+    expect(screen.getByRole('button', { name: 'Collapse all groups' })).toBeDisabled()
+  })
+})
+
 describe('sidebar branch', () => {
   it('shows a branch other than the trunk beside the name, and nothing on main', async () => {
     useApp.setState({ summaries: { [PATH]: summary, 'D:/p/zeta': { ...summary, path: 'D:/p/zeta', branch: 'feature/VA-2905' } } })

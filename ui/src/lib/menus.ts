@@ -20,6 +20,7 @@ export interface RepoActions {
   explorer: () => void
   terminal: () => void
   vsCode: () => void
+  visualStudio: () => void
   browser: () => void
   copyPath: () => void
 }
@@ -38,6 +39,7 @@ export function repoMenu(ctx: { summary?: RepoSummary; batchRunning: boolean; pi
     item('explorer', 'Open in Explorer', a.explorer),
     item('terminal', 'Open in Terminal', a.terminal),
     item('vscode', 'Open in VS Code', a.vsCode),
+    item('visual-studio', 'Open in Visual Studio', a.visualStudio),
     item('browser', 'Open in browser', a.browser, !!s?.remote),
     sep,
     item('copy-path', 'Copy path', a.copyPath),
