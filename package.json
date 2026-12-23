@@ -16,8 +16,8 @@
     "release": "node tools/release/ship.mjs"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.0",
-    "playwright": "^1.65.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "playwright": "^1.66.0",
     "vite-plus": "catalog:"
   },
   "devEngines": {
