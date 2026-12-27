@@ -70,7 +70,7 @@ jobs:
       # Same version as devEngines.packageManager in package.json.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 12.8.1
+          version: 12.31.0
       # zizmor flags caches in a release build. Only workflows on main can write the caches a tag
       # reads (no PR or pull_request_target job here saves one), so they hold main's own builds.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
