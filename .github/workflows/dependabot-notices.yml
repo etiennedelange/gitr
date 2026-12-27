@@ -43,10 +43,10 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.31.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
 
@@ -74,8 +74,17 @@ jobs:
             echo "THIRD_PARTY_NOTICES.txt is up to date."
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update THIRD_PARTY_NOTICES.txt' -- THIRD_PARTY_NOTICES.txt
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          # main requires signed commits, on the PR's branch too. GitHub signs commits made through this
+          # API; the runner has no key. It fails if the branch moved since the checkout.
+          base64 -w0 THIRD_PARTY_NOTICES.txt > "$RUNNER_TEMP/notices.b64"
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg branch "$BRANCH" --arg head "$(git rev-parse HEAD)" \
+            --rawfile contents "$RUNNER_TEMP/notices.b64" '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: { input: {
+                branch: { repositoryNameWithOwner: $repo, branchName: $branch },
+                expectedHeadOid: $head,
+                message: { headline: "Update THIRD_PARTY_NOTICES.txt" },
+                fileChanges: { additions: [{ path: "THIRD_PARTY_NOTICES.txt", contents: $contents }] }
+              } }
+            }' | gh api graphql --input -
           gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
