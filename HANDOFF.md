@@ -121,12 +121,11 @@ Friends should be able to install Gitr without SmartScreen getting in the way, w
 
 1. A Partner Center developer account (individual). **Reserve the name "Gitr" first.** I found no existing Store listing or Git client with that name, but only the reservation confirms it. If it's taken, use a display name like "Gitr – Git client".
 2. The updater signing key and its repo secrets (see PR 1).
-3. Making the repo public: after `LICENSE` is added and a secret scan is done, run `gh repo edit --visibility public`. Then rerun `tools/release/github-settings.sh`; its rulesets only work on public repos or with GitHub Pro.
+3. Making the repo public: after `LICENSE` is added and a secret scan is done, run `gh repo edit --visibility public`. Then check the rulesets under **Settings → Rules**; they only work on public repos or with GitHub Pro.
 
 ## Loose ends from the move
 
 - Not done yet:
-  - Run `tools/release/github-settings.sh` on the new repo.
   - Move the old settings folder with `Move-Item $env:APPDATA\gitter $env:APPDATA\gitr`.
   - Archive the old repo.
 - The personal-context MCP still describes the project as "Gitter", for example in `patterns/third-party-notices.md`. Suggest updates; don't make them yourself.
