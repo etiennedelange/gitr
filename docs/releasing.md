@@ -113,11 +113,11 @@ The release job fails early when the secret is missing. `release-cache.yml` has 
 
 ## Repository settings
 
-`tools/release/github-settings.sh` applies these. Run it once after `gh auth login`, and again after changing it:
+These are set on GitHub, under **Settings → General** and **Settings → Rules → Rulesets**:
 
 - squash merge only, with the PR title and body as the commit message; merge commits and rebase merging off;
 - head branches deleted after merging; auto-merge and "Update branch" allowed;
-- ruleset **main**: changes only through a PR, squash only, linear history, no force-push or deletion, open review threads must be resolved, and CI's `ui`, `rust (ubuntu-latest)` and `rust (windows-latest)` jobs must pass (`rust (macos-latest)` runs but isn't required). A solo PR needs no approving review;
+- ruleset **Protect main**: changes only through a PR, squash only, linear history, no force-push or deletion, open review threads must be resolved, and CI's `ui`, `rust (ubuntu-latest)` and `rust (windows-latest)` jobs must pass (`rust (macos-latest)` runs but isn't required). A solo PR needs no approving review;
 - ruleset **release tags**: `v*` tags can be created but not moved or deleted.
 
-Rulesets on a private repository need GitHub Pro; on Free the script applies the merge settings and skips the rulesets (and GitHub leaves auto-merge off). Without them nothing stops a direct push to `main` or a moved tag, so the release job's checks (tag on `main`, version match) are the safety net. The required checks are CI's job names, so rename them there and in the script together.
+Rulesets on a private repository need GitHub Pro; on Free they aren't enforced (and GitHub leaves auto-merge off). Without them nothing stops a direct push to `main` or a moved tag, so the release job's checks (tag on `main`, version match) are the safety net. The required checks are CI's job names, so rename them there and in the ruleset together.
