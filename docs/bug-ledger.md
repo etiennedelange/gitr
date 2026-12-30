@@ -1,3 +1,10 @@
+---
+type: Bug Ledger
+title: Bug ledger
+description: One row per bug fix, newest first - symptom, root cause, fix and the regression test that keeps it fixed.
+tags: [bugs, tests]
+---
+
 # Bug ledger
 
 One row per bug fix, newest first. Kept in the same commit as the fix (see `CLAUDE.md`). The ledger answers "what broke, why, and how do we know it stays fixed?" in one line each. Longer investigations go in `docs/history.md`; user-visible wording goes in `CHANGELOG.md`.

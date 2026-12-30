@@ -1,3 +1,10 @@
+---
+type: Plan
+title: "Plan: Gitr on macOS"
+description: What it would take to run, release and update Gitr on macOS; written 2026-10-11, with nothing started then.
+tags: [macos, releases]
+---
+
 # Plan: Gitr on macOS
 
 Written 2026-10-11 for a later session in `etiennedelange/gitr`. Read `CLAUDE.md` first: branch and PR rules, screenshots, bug ledger, third-party notices. Nothing here is started; Windows stays the main platform.

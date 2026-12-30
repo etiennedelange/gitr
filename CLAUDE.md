@@ -21,6 +21,10 @@ Every bug fix is recorded in `docs/bug-ledger.md`, in the same commit as the fix
 - **Before saying a fix is done**, check that the ledger row exists. If you find fixes in `git log` that are missing from the ledger, add them.
 
 
+## Docs
+
+`docs/` is an Open Knowledge Format (OKF) v0.3 bundle: start at `docs/index.md`. New pages need `type`, `title` and `description` frontmatter and an entry in the index.
+
 ## Third-party notices (required)
 
 After adding, removing or updating a Rust or npm dependency, run `pnpm notices` and commit `THIRD_PARTY_NOTICES.txt` in the same commit. `pnpm test` fails when it is stale. A new dependency's licence must be permissive (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode, OFL for fonts; MPL-2.0 only unmodified); ask before adding anything copyleft (GPL, LGPL, AGPL) or with no licence.
