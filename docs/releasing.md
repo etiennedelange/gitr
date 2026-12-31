@@ -1,3 +1,10 @@
+---
+type: Playbook
+title: Branches and releases
+description: How work lands on main, how a release is cut and built, and how the in-app updater and its signing key work.
+tags: [releases, ci, updater]
+---
+
 # Branches and releases
 
 `main` is the only long-lived branch and always releasable. Work happens on short branches, lands through a pull request with **Squash and merge**, and a version tag on `main` builds the Windows installer and publishes a GitHub Release.
